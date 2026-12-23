@@ -27,8 +27,8 @@ const String _kFontAssetDir = 'assets/uthmani_fonts';
 
 /// Singleton service that loads QCF per-page fonts from [_kFontAssetDir].
 ///
-/// Call [loadPageFont] before rendering a page. Nearby pages are loaded
-/// in the background by [preloadRange].
+/// Each reader uses PageView with implicit scrolling, so adjacent pages
+/// request their own fonts. Registered fonts remain resident in the engine.
 class QcfFontLoader {
   QcfFontLoader._();
   static final QcfFontLoader instance = QcfFontLoader._();
@@ -54,27 +54,6 @@ class QcfFontLoader {
       () => _doLoad(family, '$_kFontAssetDir/$family.woff'),
     );
     return family;
-  }
-
-  /// Loads the target page and [radius] pages on each side in the background.
-  Future<void> preloadRange(int center, {int radius = 6}) async {
-    final tasks = <Future<void>>[];
-    for (int i = center - radius; i <= center + radius; i++) {
-      if (i >= 1 && i <= 604) tasks.add(loadPageFont(i));
-    }
-    await Future.wait(tasks);
-  }
-
-  /// Fire-and-forget: preload [count] pages starting from [from] (exclusive).
-  /// Pass a positive [count] to preload forward, negative to preload backward.
-  void preloadAhead(int from, {int count = 6}) {
-    final step = count >= 0 ? 1 : -1;
-    for (int i = 1; i <= count.abs(); i++) {
-      final page = from + step * i;
-      if (page >= 1 && page <= 604) {
-        loadPageFont(page); // intentionally unawaited
-      }
-    }
   }
 
   /// Whether the font for [pageNumber] is already resident in memory.

@@ -91,8 +91,6 @@ class _QuranPageViewState extends State<QuranPageView> {
         if (mounted) setState(() => _failed = true);
       }
     }
-    QcfFontLoader.instance.preloadAhead(page, count: 3);
-    QcfFontLoader.instance.preloadAhead(page, count: -3);
   }
 
   AyahMark _markOf(int surah, int ayah) {

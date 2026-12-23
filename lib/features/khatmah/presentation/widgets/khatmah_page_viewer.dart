@@ -6,13 +6,13 @@ import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/cached_quran_page.dart';
 import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_theme_picker.dart';
-import 'package:furqan/features/quran_renderer/data/qcf_font_loader.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/quran_page_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
+import 'package:furqan/features/reading/presentation/reading_clock.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 
@@ -73,7 +73,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   bool _hasCompletedWird = false;
 
   // Reading Time Logic
-  Timer? _readingTimer;
+  late final ReadingClock _clock;
 
   // Highlight state
   int? _highlightSurah;
@@ -109,8 +109,18 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   bool get _isOnLastPage => _currentPage >= widget.endPage;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _clock.update(context);
+  }
+
+  @override
   void initState() {
     super.initState();
+    final progress = context.read<UserProgressCubit>();
+    _clock = ReadingClock(
+      saveMinutes: (minutes) => progress.recordReadingTime(minutes: minutes),
+    );
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -154,18 +164,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     _loadBookmarkedAyahs();
     _loadThemeIndex();
 
-    // Eagerly preload fonts for a wide window around the starting page so
-    // the first several flips are instant even before onPageChanged fires.
-    QcfFontLoader.instance.preloadRange(_currentPage, radius: 8);
-
-    // Start reading timer (tracks every 10 seconds)
-    _readingTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-      if (mounted) {
-        // Record ~10 seconds of reading time (10/60 minutes)
-        context.read<UserProgressCubit>().recordReadingTime(minutes: 10 / 60.0);
-      }
-    });
-
     // Persist journey immediately so the mode is set from the first open
     // (async fire-and-forget – no need to await)
     sl<ResumeJourneyService>().saveKhatmahProgress(
@@ -183,7 +181,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
       startPage: widget.startPage,
       endPage: widget.endPage,
     );
-    _readingTimer?.cancel();
+    _clock.dispose();
     _uiHideTimer?.cancel();
     _playerStateSubscription?.cancel();
     _playingStreamSubscription?.cancel();
@@ -560,9 +558,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
           _currentPage = pageNumber;
         });
         _trackPageProgress(pageNumber);
-        // Eagerly warm fonts for adjacent pages in both directions.
-        QcfFontLoader.instance.preloadAhead(pageNumber, count: 6);
-        QcfFontLoader.instance.preloadAhead(pageNumber, count: -6);
         // Persist so user resumes here if they leave mid-session
         sl<ResumeJourneyService>().saveKhatmahProgress(
           currentPage: pageNumber,

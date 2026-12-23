@@ -37,6 +37,8 @@ import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/widgets/visible_timer.dart';
+import 'package:furqan/features/reading/presentation/reading_clock.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/arabic_letter_counter.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -103,11 +105,10 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   /// Pages the reader stayed on long enough for their ayahs to be counted.
   final Set<int> _creditedPages = {};
   bool _readingModeEnabled = true;
-  Timer? _readingTimer;
-  UserProgressCubit? _progress;
-  int _pendingReadingSeconds = 0;
+  late final ReadingClock _clock;
   Timer? _pageCreditTimer;
   bool _appInForeground = true;
+  bool _routeVisible = false;
   Timer? _resumeSaveDebounce;
 
   // ── Surah list mode ────────────────────────────────────────────────────
@@ -152,10 +153,29 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   // ─────────────────────────── Lifecycle ──────────────────────────────────
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _clock.update(context, enabled: _readingModeEnabled);
+    final visible = VisibleTimer.isVisible(context);
+    if (_routeVisible == visible) return;
+    _routeVisible = visible;
+    WakelockPlus.toggle(enable: visible && _appInForeground);
+    if (visible) {
+      _trackPageProgress(_currentPage);
+    } else {
+      _pageCreditTimer?.cancel();
+    }
+  }
+
+  @override
   void initState() {
     super.initState();
+    final progress = context.read<UserProgressCubit>();
+    _clock = ReadingClock(
+      saveMinutes: (minutes) => progress.recordReadingTime(minutes: minutes),
+    );
+    _appInForeground = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
-    WakelockPlus.enable();
     _readingModeEnabled = sl<Prefs>().mushafReadingModeEnabled;
 
     SystemChrome.setPreferredOrientations([
@@ -237,26 +257,22 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _persistResumeProgress();
-      if (_readingModeEnabled) {
-        _trackPageProgress(_currentPage);
-        _startReadingTimer();
-      }
     });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      if (_routeVisible) WakelockPlus.enable();
       _appInForeground = true;
       if (_readingModeEnabled) {
-        _startReadingTimer();
         _trackPageProgress(_currentPage);
       }
       return;
     }
     // Reading time and page credit only accrue while the Mushaf is visible.
+    if (_appInForeground && _routeVisible) WakelockPlus.disable();
     _appInForeground = false;
-    _stopReadingTimer();
     _pageCreditTimer?.cancel();
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
@@ -272,7 +288,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       mounted &&
       _readingModeEnabled &&
       _appInForeground &&
-      (ModalRoute.of(context)?.isCurrent ?? true);
+      _routeVisible;
 
   void _scheduleResumeSave() {
     _resumeSaveDebounce?.cancel();
@@ -302,12 +318,12 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    WakelockPlus.disable();
+    if (_routeVisible) WakelockPlus.disable();
 
     _resumeSaveDebounce?.cancel();
     _persistResumeProgress();
 
-    _stopReadingTimer();
+    _clock.dispose();
     _pageCreditTimer?.cancel();
     _uiHideTimer?.cancel();
     _playerStateSubscription?.cancel();
@@ -464,7 +480,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   /// countdown ends; turning the page cancels it.
   void _trackPageProgress(int pageNumber) {
     _pageCreditTimer?.cancel();
-    if (!_readingModeEnabled) return;
+    if (!_isActivelyReading) return;
     if (_creditedPages.contains(pageNumber)) return;
 
     final List<ReadAyahPayload> payloads;
@@ -479,11 +495,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     final letters = payloads.fold<int>(0, (sum, p) => sum + p.lettersCount);
     _pageCreditTimer = Timer(MushafReadingCredit.pageDwell(letters), () {
       if (!mounted || _currentPage != pageNumber) return;
-      if (!_isActivelyReading) {
-        // Covered by another screen: try again once the reader is back.
-        _trackPageProgress(pageNumber);
-        return;
-      }
+      if (!_isActivelyReading) return;
       _creditPage(pageNumber, payloads);
     });
   }
@@ -939,30 +951,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
 
   // ─────────────────────── Reading Mode Toggle ───────────────────────────
 
-  void _startReadingTimer() {
-    _readingTimer?.cancel();
-    _progress = context.read<UserProgressCubit>();
-    // Keep the existing visibility checks, but combine six samples per write.
-    _readingTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-      if (_isActivelyReading) {
-        _pendingReadingSeconds += 10;
-        if (_pendingReadingSeconds >= 60) _flushReadingTime();
-      }
-    });
-  }
-
-  void _stopReadingTimer() {
-    _readingTimer?.cancel();
-    _readingTimer = null;
-    _flushReadingTime();
-  }
-
-  void _flushReadingTime() {
-    if (_pendingReadingSeconds == 0) return;
-    _progress!.recordReadingTime(minutes: _pendingReadingSeconds / 60);
-    _pendingReadingSeconds = 0;
-  }
-
   Widget _buildReadingModeToggle() {
     final isArabic = context.locale.languageCode == 'ar';
     final textColor = mushafPrimaryColors[clampThemeIndex(_themeIndex)];
@@ -970,10 +958,10 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       onTap: () {
         final enabled = !_readingModeEnabled;
         setState(() => _readingModeEnabled = enabled);
+        _clock.update(context, enabled: enabled);
         sl<Prefs>().saveMushafReadingModeEnabled(enabled);
         if (enabled) {
           _trackPageProgress(_currentPage);
-          _startReadingTimer();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -985,7 +973,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
             ),
           );
         } else {
-          _stopReadingTimer();
           _pageCreditTimer?.cancel();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

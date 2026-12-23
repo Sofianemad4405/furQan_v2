@@ -17,6 +17,7 @@ import 'package:furqan/features/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/features/reading/presentation/widgets/ayah_card.dart';
 import 'package:furqan/features/reading/presentation/widgets/sheets/surah_selection_sheet.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
+import 'package:furqan/features/reading/presentation/reading_clock.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/arabic_letter_counter.dart';
 import 'package:furqan/core/services/prefs.dart';
@@ -39,15 +40,13 @@ class ReadingSessionScreen extends StatefulWidget {
 }
 
 class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
-  int _seconds = 0;
-  Timer? _timer;
+  late final ReadingClock _clock;
   late final AudioPlayer _player;
   late int _currentSurahIndex;
   List<SurahMeta> _surahs = [];
   late PageController _pageController;
   bool _surahWasChanged = false; // Track if surah was changed
   final Set<int> _readVerseIndices = {};
-  int _lastReportedSeconds = 0;
 
   int _sessionAyahs = 0;
   bool _surahCompleted = false;
@@ -58,8 +57,19 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   int _lastKnownVerseIndex = 0;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _clock.update(context);
+  }
+
+  @override
   void initState() {
     super.initState();
+    final progress = context.read<UserProgressCubit>();
+    _clock = ReadingClock(
+      saveMinutes: (minutes) => progress.recordReadingTime(minutes: minutes),
+      onSecond: _onReadingSecond,
+    );
 
     // Stop any playing audio from AudioCubit (listening/tafsir) before starting reading session
     final audioCubit = sl<AudioCubit>();
@@ -76,7 +86,6 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     final formattedIndex = _currentSurahIndex.toString().padLeft(3, '0');
     context.read<ReadingCubit>().loadSurah(formattedIndex);
 
-    _startTimer();
     _loadSurahs();
     _setupAutoPlayListener();
     GlobalAudioManager().registerPlayer(_player, 'reading_session');
@@ -154,24 +163,15 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     }
   }
 
-  void _startTimer() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted) {
-        setState(() => _seconds++);
-        // Report time every second to DB
-        final currentIndex = context
-            .read<ReadingCubit>()
-            .state
-            .currentVerseIndex;
-        _reportActivity(currentIndex);
-      }
-    });
+  void _onReadingSecond() {
+    final state = context.read<ReadingCubit>().state;
+    final index = state.currentVerseIndex;
+    if (!_readVerseIndices.contains(index)) _reportActivity(index);
   }
 
   void _resetSession() {
     setState(() {
-      _seconds = 0;
-      _lastReportedSeconds = 0;
+      _clock.reset();
 
       _sessionAyahs = 0;
       _surahCompleted = false;
@@ -186,20 +186,12 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     if (!mounted) return;
     final cubit = context.read<ReadingCubit>();
     final surah = cubit.state.surah;
-    if (surah == null) return;
+    if (surah == null || verseIndex < 0 || verseIndex >= surah.verses.length) {
+      return;
+    }
 
     final userProgressCubit = context.read<UserProgressCubit>();
     final homeCubit = context.read<HomeCubit>();
-
-    // Report reading time every second for real-time updates
-    final currentTotalSeconds = _seconds;
-    final secondsSinceLastReport = currentTotalSeconds - _lastReportedSeconds;
-
-    if (secondsSinceLastReport >= 1) {
-      _lastReportedSeconds = currentTotalSeconds;
-      final minutesToAdd = secondsSinceLastReport / 60.0;
-      userProgressCubit.recordReadingTime(minutes: minutesToAdd);
-    }
 
     // Report verse completion stats (only once per verse)
     if (!_readVerseIndices.contains(verseIndex)) {
@@ -210,7 +202,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       // The RPC will calculate: letters_count * 10
       final lettersCount = countArabicLetters(verse.text);
 
-      _sessionAyahs += 1;
+      setState(() => _sessionAyahs++);
 
       // Report ayah read - RPC will update BOTH tables with hassanat
       userProgressCubit.readAyah(
@@ -288,7 +280,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       debugPrint('⚠️ Failed to save reading progress on dispose: $e');
     }
 
-    _timer?.cancel();
+    _clock.dispose();
     _playerStateSubscription?.cancel();
     GlobalAudioManager().unregisterPlayer('reading_session');
     _player.dispose();
@@ -296,10 +288,23 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     super.dispose();
   }
 
-  String get _formattedTime {
-    final m = (_seconds ~/ 60).toString().padLeft(2, '0');
-    final s = (_seconds % 60).toString().padLeft(2, '0');
-    return "$m:$s";
+  Widget _timeChip(bool isDark, Responsive responsive, bool isLandscape) {
+    return ValueListenableBuilder<int>(
+      valueListenable: _clock,
+      builder: (context, seconds, _) {
+        final m = (seconds ~/ 60).toString().padLeft(2, '0');
+        final s = (seconds % 60).toString().padLeft(2, '0');
+        return _statChip(
+          Icons.timer_outlined,
+          _localizeNumber('$m:$s', context),
+          'reading_stat_time'.tr(),
+          isDark,
+          responsive,
+          isLandscape: isLandscape,
+          useExpanded: !isLandscape,
+        );
+      },
+    );
   }
 
   String _localizeNumber(String input, BuildContext context) {
@@ -550,18 +555,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
-                                          _statChip(
-                                            Icons.timer_outlined,
-                                            _localizeNumber(
-                                              _formattedTime,
-                                              context,
-                                            ),
-                                            'reading_stat_time'.tr(),
-                                            isDark,
-                                            responsive,
-                                            isLandscape: isLandscape,
-                                            useExpanded: false,
-                                          ),
+                                          _timeChip(isDark, responsive, isLandscape),
                                           const SizedBox(height: 16),
                                           _statChip(
                                             Icons.menu_book_rounded,
@@ -634,17 +628,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                     ),
                                     child: Row(
                                       children: [
-                                        _statChip(
-                                          Icons.timer_outlined,
-                                          _localizeNumber(
-                                            _formattedTime,
-                                            context,
-                                          ),
-                                          'reading_stat_time'.tr(),
-                                          isDark,
-                                          responsive,
-                                          isLandscape: isLandscape,
-                                        ),
+                                        _timeChip(isDark, responsive, isLandscape),
                                         SizedBox(width: responsive.sp(10)),
                                         _statChip(
                                           Icons.menu_book_rounded,
