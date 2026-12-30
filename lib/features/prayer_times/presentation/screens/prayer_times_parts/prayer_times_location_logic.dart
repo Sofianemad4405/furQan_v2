@@ -611,7 +611,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
               'common_location_saved'.tr(),
               style: const TextStyle(color: Colors.white),
             ),
-            backgroundColor: FurqanColors.emeraldBright,
+            backgroundColor: FurqanColors.emeraldInk,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(FurqanRadius.md),
@@ -655,7 +655,13 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('prayer_alert_update_failed'.tr())),
+          SnackBar(
+            backgroundColor: FurqanColors.nightRaised,
+            content: Text(
+              'prayer_alert_update_failed'.tr(),
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
         );
       }
     }

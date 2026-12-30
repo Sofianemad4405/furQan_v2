@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/services/place_search_service.dart';
+import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_screen.dart';
@@ -13,6 +14,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../localized_app.dart';
+
+class _DeniedAlerts extends Fake implements NotificationService {}
 
 class _Places extends Fake implements PlaceSearchService {
   @override
@@ -65,10 +68,15 @@ void main() {
         final channel = MethodChannel('flutter.baseflow.com/$name');
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           channel,
-          (call) async => call.method == 'checkPermission' ? 0 : false,
+          (call) async => switch (call.method) {
+            'isLocationServiceEnabled' => true,
+            'checkPermission' || 'requestPermission' => 0,
+            _ => false,
+          },
         );
       }
       final times = _Times();
+      sl.registerSingleton<NotificationService>(_DeniedAlerts());
       sl.registerSingleton<PlaceSearchService>(_Places());
       addTearDown(() async {
         await sl.reset();
@@ -111,6 +119,17 @@ void main() {
         (await SharedPreferences.getInstance()).getBool('use_default_location'),
         isNot(true),
       );
+      await tester.tap(find.byIcon(Icons.push_pin));
+      await tester.pumpAndSettle();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('use_default_location'), isTrue);
+      expect(find.text('Location Required'), findsNothing);
+      expect(find.textContaining('Cairo'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.my_location_rounded));
+      await tester.pumpAndSettle();
+      expect(prefs.getBool('use_default_location'), isTrue);
+      expect(find.text('Location Required'), findsNothing);
+      expect(find.textContaining('Cairo'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

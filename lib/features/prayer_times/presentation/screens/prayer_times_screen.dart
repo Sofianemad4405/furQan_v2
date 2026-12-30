@@ -56,8 +56,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   PrayerResponseEntity? _prayerTimes;
   PrayerListItem? _nextPrayer;
   DateTime? _nextTarget;
-  String? get _todayNextKey =>
-      DateUtils.isSameDay(_nextTarget, DateTime.now()) ? _nextPrayer?.key : null;
+  String? get _todayNextKey => DateUtils.isSameDay(_nextTarget, DateTime.now())
+      ? _nextPrayer?.key
+      : null;
   late UnifiedPrayerTimesRepository _repository;
   final _countdown = ValueNotifier('');
   late LocationService locationService;
@@ -143,7 +144,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
-            child: _hasLocationPermission || _manuallySelected
+            child:
+                _hasLocationPermission ||
+                    _manuallySelected ||
+                    _useDefaultLocation
                 ? _buildMainContent(isDark, responsive, hasLocation, isArabic)
                 : _buildNoPermissionState(isDark, responsive, isArabic),
           ),
