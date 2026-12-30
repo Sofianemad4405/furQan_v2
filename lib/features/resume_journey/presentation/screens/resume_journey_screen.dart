@@ -195,12 +195,14 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
                         color: isDark ? Colors.white : Colors.black,
                       ),
                       Gap(responsive.sp(16)),
-                      Text(
-                        'resume_your_journey'.tr(),
-                        style: TextStyle(
-                          fontSize: responsive.fontSize(20),
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black,
+                      Expanded(
+                        child: Text(
+                          'resume_your_journey'.tr(),
+                          style: TextStyle(
+                            fontSize: responsive.fontSize(20),
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
                         ),
                       ),
                     ],

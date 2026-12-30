@@ -366,7 +366,7 @@ extension _PrayerLocationCards on _PrayerTimesScreenState {
             end: Alignment.bottomRight,
             colors: isDark
                 ? [FurqanColors.emeraldDeep, const Color(0xFF065F46)]
-                : [FurqanColors.emerald, FurqanColors.emeraldBright],
+                : [const Color(0xFF065F46), FurqanColors.emeraldInk],
           ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
@@ -409,7 +409,7 @@ extension _PrayerLocationCards on _PrayerTimesScreenState {
                   Text(
                     'qibla_subtitle'.tr(),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.8),
+                      color: Colors.white,
                       fontFamily: isArabic ? FurqanType.arabicFamily : null,
                       fontSize: isLandscape ? 12 : responsive.fontSize(13),
                     ),

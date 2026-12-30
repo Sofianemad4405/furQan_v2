@@ -69,7 +69,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
         if (name.isEmpty) return '';
         if (ayah != null) {
           return isAr
-              ? 'آخر ما قرأت كانت سورة $name · الآية $ayah'
+              ? 'آخر ما قرأت كانت سورة $name · الآية ${_toArabicNumerals(ayah.toString())}'
               : 'Last read: $name · Ayah $ayah';
         }
         return isAr ? 'آخر ما قرأت كانت سورة $name' : 'Last read: $name';
@@ -251,9 +251,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
 
     final titleColor = isDark ? Colors.white : nightBlue;
 
-    final subtitleColor = isDark
-        ? Colors.white.withValues(alpha: 0.5)
-        : nightBlue.withValues(alpha: 0.45);
+    final subtitleColor = isDark ? Colors.white70 : FurqanColors.inkMuted;
 
     final ctaColor = isDark ? const Color(0xFF34D399) : emerald;
 

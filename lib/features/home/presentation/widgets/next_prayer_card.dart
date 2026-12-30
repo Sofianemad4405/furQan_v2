@@ -1,4 +1,5 @@
 import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/features/home/presentation/home_prayer_clock.dart';
 import 'package:furqan/features/prayer_times/presentation/prayer_countdown.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -56,6 +57,9 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
     required double Function(double) scaledFontSize,
     required double Function(double) scaledRadius,
   }) {
+    final warning = widget.isDark
+        ? const Color(0xFFFBBF24)
+        : const Color(0xFF92400E);
     final isLoading = state is PrayerTimesLoading || _isCheckingPermission;
 
     return GestureDetector(
@@ -101,7 +105,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                     : FlutterIslamicIcons.mosque,
                 size: scaledSp(18),
                 color: !_hasLocationPermission
-                    ? const Color(0xFFD97706)
+                    ? const Color(0xFF92400E)
                     : (widget.isDark ? Colors.white38 : Colors.grey.shade500),
               ),
             ),
@@ -119,7 +123,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                       fontSize: scaledFontSize(11),
                       fontFamily: isArabic ? FurqanType.arabicFamily : null,
                       color: !_hasLocationPermission
-                          ? const Color(0xFFD97706)
+                          ? warning
                           : (widget.isDark
                                 ? Colors.white38
                                 : Colors.grey.shade500),
@@ -136,7 +140,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                       fontSize: scaledFontSize(13),
                       fontFamily: isArabic ? FurqanType.arabicFamily : null,
                       color: !_hasLocationPermission
-                          ? const Color(0xFFD97706)
+                          ? warning
                           : (widget.isDark
                                 ? Colors.white60
                                 : Colors.grey.shade600),
@@ -159,7 +163,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                 Icons.arrow_forward_ios_rounded,
                 size: scaledSp(14),
                 color: !_hasLocationPermission
-                    ? const Color(0xFFD97706)
+                    ? warning
                     : (widget.isDark ? Colors.white38 : Colors.grey.shade400),
               ),
           ],
@@ -331,7 +335,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            prayerTime,
+                            isArabic ? toArabicDigits(prayerTime) : prayerTime,
                             style: TextStyle(
                               fontSize: scaledFontSize(14),
                               fontWeight: FontWeight.w600,

@@ -36,20 +36,10 @@ class PrayerSummary extends StatelessWidget {
           ),
       child: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: isDark
-                ? [
-                    FurqanColors.emeraldDeep,
-                    const Color(0xFF065F46),
-                    FurqanColors.emeraldInk,
-                  ]
-                : [
-                    FurqanColors.emerald,
-                    FurqanColors.emeraldBright,
-                    const Color(0xFF34D399),
-                  ],
+            colors: [FurqanColors.emeraldDeep, Color(0xFF065F46)],
           ),
           borderRadius: BorderRadius.circular(responsive.radius(24)),
           border: Border.all(
@@ -157,7 +147,7 @@ class PrayerSummary extends StatelessWidget {
                           vertical: isLandscape ? 4 : responsive.sp(6),
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
+                          color: Colors.white.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(
                             responsive.radius(20),
                           ),
@@ -236,7 +226,7 @@ class PrayerSummary extends StatelessWidget {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              FurqanColors.gold.withValues(alpha: 0.3),
+                              FurqanColors.gold.withValues(alpha: 0.12),
                               FurqanColors.gold.withValues(alpha: 0.1),
                             ],
                           ),
@@ -317,7 +307,6 @@ class PrayerSummary extends StatelessWidget {
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.9),
                                     fontSize: responsive.fontSize(12),
-                                    fontStyle: FontStyle.italic,
                                     height: 1.4,
                                   ),
                                   maxLines: 2,
@@ -358,7 +347,9 @@ class PrayerLoadingCard extends StatelessWidget {
       child: Column(
         children: [
           const CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(FurqanColors.emeraldBright),
+            valueColor: AlwaysStoppedAnimation<Color>(
+              FurqanColors.emeraldBright,
+            ),
           ),
           SizedBox(height: responsive.sp(16)),
           Text(
@@ -443,7 +434,7 @@ class PrayerQuote extends StatelessWidget {
               'prayer_quote_verse'.tr(),
               style: TextStyle(
                 fontSize: isLandscape ? 13 : responsive.fontSize(15),
-                fontStyle: FontStyle.italic,
+
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.85)
                     : Colors.black87,
