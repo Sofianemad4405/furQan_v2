@@ -70,6 +70,11 @@ void main() {
       await tester.pump();
       expect(find.textContaining('8 h 12 m 31 s'), findsNWidgets(2));
       expect(find.text('Fajr'), findsOneWidget);
+      final benefit = tester.widget<Text>(
+        find.text('prayer_fajr_benefit'.tr()),
+      );
+      expect(benefit.maxLines, isNull);
+      expect(benefit.overflow, isNot(TextOverflow.ellipsis));
       clock.tick(DateTime(2026, 12, 24, 5, 15));
       await tester.pump();
       expect(find.textContaining('Fajr'), findsNothing);

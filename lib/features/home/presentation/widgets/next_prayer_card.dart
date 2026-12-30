@@ -217,6 +217,9 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
         }
 
         final prayerName = status.prayerNameKey.tr();
+        final accent = widget.isDark
+            ? FurqanColors.emeraldBright
+            : FurqanColors.emeraldInk;
         final time = status.targetTime;
         final prayerTime =
             "${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}";
@@ -257,124 +260,141 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                 ),
               ],
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Prayer Icon
-                Container(
-                  width: scaledSp(36),
-                  height: scaledSp(36),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [FurqanColors.emerald, FurqanColors.emeraldBright],
+                Row(
+                  children: [
+                    // Prayer Icon
+                    Container(
+                      width: scaledSp(36),
+                      height: scaledSp(36),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            FurqanColors.emerald,
+                            FurqanColors.emeraldBright,
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(scaledRadius(8)),
+                      ),
+                      child: Icon(
+                        Icons.mosque_rounded,
+                        size: scaledSp(18),
+                        color: Colors.white,
+                      ),
                     ),
-                    borderRadius: BorderRadius.circular(scaledRadius(8)),
-                  ),
-                  child: Icon(
-                    Icons.mosque_rounded,
-                    size: scaledSp(18),
-                    color: Colors.white,
-                  ),
-                ),
-                SizedBox(width: scaledSp(12)),
+                    SizedBox(width: scaledSp(12)),
 
-                // Prayer Info
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        status.type == PrayerStatusType.iqama
-                            ? 'notification_iqama'.tr()
-                            : 'home_next_prayer'.tr(),
-                        style: TextStyle(
-                          fontSize: scaledFontSize(11),
-                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
-                          color: widget.isDark
-                              ? Colors.white60
-                              : Colors.grey.shade600,
-                        ),
-                      ),
-                      SizedBox(height: scaledSp(2)),
-                      Text(
-                        prayerName,
-                        style: TextStyle(
-                          fontSize: scaledFontSize(15),
-                          fontWeight: FontWeight.bold,
-                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
-                          color: widget.isDark
-                              ? Colors.white
-                              : FurqanColors.night,
-                        ),
-                      ),
-
-                      Text(
-                        '${status.prayerNameKey}_benefit'.tr(),
-                        style: TextStyle(
-                          fontSize: scaledFontSize(10),
-                          fontStyle: FontStyle.italic,
-                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
-                          color: widget.isDark
-                              ? Colors.white38
-                              : Colors.grey.shade500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Time & Countdown
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        prayerTime,
-                        style: TextStyle(
-                          fontSize: scaledFontSize(14),
-                          fontWeight: FontWeight.w600,
-                          color: FurqanColors.emeraldBright,
-                        ),
-                      ),
-                      SizedBox(height: scaledSp(2)),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: scaledSp(8),
-                          vertical: scaledSp(2),
-                        ),
-                        decoration: BoxDecoration(
-                          color: FurqanColors.emeraldBright.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(scaledRadius(4)),
-                        ),
-                        child: ValueListenableBuilder<Duration>(
-                          valueListenable: widget.clock.remaining,
-                          builder: (context, remaining, _) => Text(
-                            '${'prayer_in'.tr()} ${formatPrayerCountdown(remaining, isArabic: isArabic)}',
+                    // Prayer Info
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            status.type == PrayerStatusType.iqama
+                                ? 'notification_iqama'.tr()
+                                : 'home_next_prayer'.tr(),
                             style: TextStyle(
-                              fontSize: scaledFontSize(10),
-                              fontWeight: FontWeight.w500,
+                              fontSize: scaledFontSize(11),
                               fontFamily: isArabic
                                   ? FurqanType.arabicFamily
                                   : null,
-                              color: FurqanColors.emerald,
+                              color: widget.isDark
+                                  ? Colors.white60
+                                  : Colors.grey.shade600,
                             ),
                           ),
-                        ),
+                          SizedBox(height: scaledSp(2)),
+                          Text(
+                            prayerName,
+                            style: TextStyle(
+                              fontSize: scaledFontSize(15),
+                              fontWeight: FontWeight.bold,
+                              fontFamily: isArabic
+                                  ? FurqanType.arabicFamily
+                                  : null,
+                              color: widget.isDark
+                                  ? Colors.white
+                                  : FurqanColors.night,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+
+                    // Time & Countdown
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            prayerTime,
+                            style: TextStyle(
+                              fontSize: scaledFontSize(14),
+                              fontWeight: FontWeight.w600,
+                              color: accent,
+                            ),
+                          ),
+                          SizedBox(height: scaledSp(2)),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: scaledSp(8),
+                              vertical: scaledSp(2),
+                            ),
+                            decoration: BoxDecoration(
+                              color: FurqanColors.emeraldBright.withValues(
+                                alpha: 0.1,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                scaledRadius(4),
+                              ),
+                            ),
+                            child: ValueListenableBuilder<Duration>(
+                              valueListenable: widget.clock.remaining,
+                              builder: (context, remaining, _) => Text(
+                                '${'prayer_in'.tr()} ${formatPrayerCountdown(remaining, isArabic: isArabic)}',
+                                style: TextStyle(
+                                  fontSize: scaledFontSize(FurqanType.caption),
+                                  fontWeight: FontWeight.w500,
+                                  fontFamily: isArabic
+                                      ? FurqanType.arabicFamily
+                                      : null,
+                                  color: widget.isDark
+                                      ? Colors.white
+                                      : FurqanColors.emeraldDeep,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    SizedBox(width: scaledSp(8)),
+
+                    // Arrow indicator
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: scaledSp(14),
+                      color: widget.isDark
+                          ? Colors.white38
+                          : Colors.grey.shade400,
+                    ),
+                  ],
                 ),
-
-                SizedBox(width: scaledSp(8)),
-
-                // Arrow indicator
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: scaledSp(14),
-                  color: widget.isDark ? Colors.white38 : Colors.grey.shade400,
+                SizedBox(height: scaledSp(6)),
+                Text(
+                  '${status.prayerNameKey}_benefit'.tr(),
+                  style: TextStyle(
+                    fontSize: scaledFontSize(FurqanType.caption),
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
+                    color: widget.isDark
+                        ? Colors.white70
+                        : FurqanColors.inkMuted,
+                  ),
                 ),
               ],
             ),

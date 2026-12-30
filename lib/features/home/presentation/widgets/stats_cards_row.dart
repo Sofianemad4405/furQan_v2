@@ -408,7 +408,7 @@ List<Widget> statsCards(
 ) => [
   Expanded(
     child: StatCard(
-      label: 'home_stat_ayahs'.tr(),
+      label: (values[0] == '1' ? 'quran_ayah' : 'home_stat_ayahs').tr(),
       value: values[0],
       icon: Icons.auto_stories_outlined,
       color: context.furqan.goldText,
@@ -426,7 +426,7 @@ List<Widget> statsCards(
   const SizedBox(width: FurqanSpace.md),
   Expanded(
     child: StatCard(
-      label: 'home_stat_surahs'.tr(),
+      label: (values[1] == '1' ? 'quran_surah' : 'home_stat_surahs').tr(),
       value: values[1],
       icon: Icons.check_circle_outline,
       color: isDark ? Colors.blue.shade300 : Colors.blue.shade800,
@@ -444,7 +444,7 @@ List<Widget> statsCards(
   const SizedBox(width: FurqanSpace.md),
   Expanded(
     child: StatCard(
-      label: 'home_stat_minutes'.tr(),
+      label: (values[2] == '1' ? 'common_min' : 'home_stat_minutes').tr(),
       value: values[2],
       icon: Icons.access_time_rounded,
       color: context.furqan.accentText,
