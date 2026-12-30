@@ -1,7 +1,6 @@
-
-import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/features/home_widget/services/prayer_widget_schedule.dart';
 
 /// Data model for a single prayer time entry displayed in the widget.
@@ -158,26 +157,18 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
     );
   }
 
-  // ──────────────────── colours ────────────────────
-  static const _gold = Color(0xFFD4A843);
-  static const _goldDim = Color(0x55D4A843);
-  static const _white = Colors.white;
-  static const _dimWhite = Color(0x99FFFFFF);
-  static const _bgColor = Color(0x80000000);
-
   @override
   State<GlassyPrayerHomeWidget> createState() => _GlassyPrayerHomeWidgetState();
 }
 
 class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
-  // The logo is rendered from the static byte cache so it never depends
-  // on ImageProvider / AssetBundle resolution (which can fail in the
-  // headless home_widget render context).
+  static const _gold = Color(0xFFF1CF89);
+  static const _muted = Color(0xFFC1CECB);
+  static const _white = Color(0xFFF8F9F6);
 
   @override
   void initState() {
     super.initState();
-    // Ensure the logo is loaded even if preloadLogo was not called earlier.
     if (GlassyPrayerHomeWidget._logoBytesCache == null) {
       GlassyPrayerHomeWidget.preloadLogo().then((_) {
         if (mounted) setState(() {});
@@ -185,281 +176,148 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
     }
   }
 
+  Text _text(
+    String value,
+    double size, {
+    Color color = _white,
+    FontWeight weight = FontWeight.w500,
+  }) => Text(
+    value,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(
+      inherit: false,
+      fontFamily: FurqanType.arabicFamily,
+      fontSize: size,
+      height: 1.3,
+      fontWeight: weight,
+      color: color,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    final logo = GlassyPrayerHomeWidget._logoBytesCache;
+    final dates = [
+      widget.hijriDate,
+      widget.gregorianDate,
+    ].where((date) => date.isNotEmpty).join('  ·  ');
     return Directionality(
       textDirection: widget.isArabic ? TextDirection.rtl : TextDirection.ltr,
-      child: SizedBox(
+      child: Container(
         width: 380,
         height: 200,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(FurqanRadius.xl),
-          child: Container(
-            decoration: BoxDecoration(
-              color: GlassyPrayerHomeWidget._bgColor,
-              borderRadius: BorderRadius.circular(FurqanRadius.xl),
-              border: Border.all(color: Colors.white.withAlpha(20), width: 0.5),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Column(
+        padding: const EdgeInsets.symmetric(
+          horizontal: FurqanSpace.lg,
+          vertical: FurqanSpace.md,
+        ),
+        decoration: BoxDecoration(
+          color: const Color(0x80000000),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0x26FFFFFF)),
+        ),
+        child: Column(
+          children: [
+            Row(
               children: [
-                _buildTopRow(),
-                const SizedBox(height: FurqanSpace.xs),
-                _buildCenter(),
-                const Spacer(),
-                _buildPrayerRow(),
+                if (logo != null) ...[
+                  ClipOval(
+                    child: Image.memory(
+                      logo,
+                      width: 24,
+                      height: 24,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: FurqanSpace.sm),
+                ],
+                Expanded(child: _text(dates, 11.5, color: _muted)),
+                const SizedBox(width: 6),
+                const Icon(Icons.location_on_outlined, color: _muted, size: 14),
+                const SizedBox(width: 3),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 92),
+                  child: _text(widget.locationName, 11.5),
+                ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ─────────────────── top row ───────────────────
-  Widget _buildTopRow() {
-    const font = FurqanType.arabicFamily;
-
-    // Build logo widget from cached bytes (never uses AssetImage).
-    Widget logoWidget;
-    final bytes = GlassyPrayerHomeWidget._logoBytesCache;
-    if (bytes != null) {
-      logoWidget = ClipRRect(
-        borderRadius: BorderRadius.circular(FurqanRadius.sm),
-        child: Image.asset(
-          "assets/images/logo.png",
-          width: 32,
-          height: 32,
-          fit: BoxFit.cover,
-          gaplessPlayback: true, // prevents flicker on rebuild
-        ),
-      );
-    } else {
-      // Fallback: solid rounded square while the logo loads.
-      logoWidget = Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: GlassyPrayerHomeWidget._gold.withAlpha(40),
-          borderRadius: BorderRadius.circular(FurqanRadius.sm),
-        ),
-      );
-    }
-
-    final hasDates =
-        widget.hijriDate.isNotEmpty || widget.gregorianDate.isNotEmpty;
-    final dateLine = [
-      if (widget.hijriDate.isNotEmpty) widget.hijriDate,
-      if (widget.gregorianDate.isNotEmpty) widget.gregorianDate,
-    ].join(' · ');
-
-    return Row(
-      children: [
-        logoWidget,
-        const SizedBox(width: 6),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.isArabic ? 'فُرقــــــــان' : 'FurQan',
-                style: const TextStyle(
-                  color: GlassyPrayerHomeWidget._white,
-                  fontSize: FurqanType.caption,
-                  fontWeight: FontWeight.w600,
-                  decoration: TextDecoration.none,
-                  fontFamily: font,
-                  height: 1.1,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (hasDates)
-                Text(
-                  dateLine,
-                  style: const TextStyle(
-                    color: GlassyPrayerHomeWidget._gold,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w500,
-                    decoration: TextDecoration.none,
-                    fontFamily: font,
-                    height: 1.2,
+            Expanded(
+              child: Row(
+                children: [
+                  // Leave room for the host's live countdown.
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _text(
+                          widget.isArabic ? 'المتبقي' : 'Remaining',
+                          12,
+                          color: _muted,
+                        ),
+                        const SizedBox(height: 39),
+                      ],
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 6),
-        const Icon(
-          Icons.location_on_outlined,
-          color: GlassyPrayerHomeWidget._dimWhite,
-          size: 13,
-        ),
-        const SizedBox(width: 3),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 110),
-          child: Text(
-            widget.locationName,
-            style: const TextStyle(
-              color: GlassyPrayerHomeWidget._dimWhite,
-              fontSize: FurqanType.minimum,
-              fontWeight: FontWeight.w400,
-              decoration: TextDecoration.none,
-              fontFamily: font,
-              overflow: TextOverflow.ellipsis,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _text(widget.nextPrayerLabel, 12, color: _muted),
+                        const SizedBox(height: FurqanSpace.xs),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            children: [
+                              _text(
+                                widget.nextPrayerName,
+                                24,
+                                color: _gold,
+                                weight: FontWeight.w600,
+                              ),
+                              const SizedBox(width: 9),
+                              _text(
+                                widget.nextPrayerTime,
+                                24,
+                                weight: FontWeight.w600,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-            maxLines: 1,
-          ),
+            Row(children: widget.prayers.map(_prayer).toList()),
+          ],
         ),
-      ],
-    );
-  }
-
-  // ─────────────────── center ───────────────────
-  Widget _buildCenter() {
-    const font = FurqanType.arabicFamily;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        // Left: "Remaining" label + reserved space for native Chronometer overlay
-        Expanded(
-          flex: 3,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.isArabic ? 'المتبقي' : 'Remaining',
-                style: const TextStyle(
-                  color: GlassyPrayerHomeWidget._dimWhite,
-                  fontSize: FurqanType.caption,
-                  fontWeight: FontWeight.w400,
-                  fontFamily: font,
-                ),
-              ),
-              // Space reserved for native Android Chronometer overlay
-              const SizedBox(height: 44),
-            ],
-          ),
-        ),
-        const SizedBox(width: FurqanSpace.lg),
-        // Right: next prayer info
-        Expanded(
-          flex: 2,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.nextPrayerLabel,
-                style: const TextStyle(
-                  color: GlassyPrayerHomeWidget._dimWhite,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w400,
-                  decoration: TextDecoration.none,
-                  fontFamily: font,
-                ),
-              ),
-              const SizedBox(height: FurqanSpace.xxs),
-              Text(
-                widget.nextPrayerName,
-                style: const TextStyle(
-                  color: GlassyPrayerHomeWidget._gold,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  decoration: TextDecoration.none,
-                  fontFamily: font,
-                ),
-              ),
-              const SizedBox(height: FurqanSpace.xxs),
-              Text(
-                widget.nextPrayerTime,
-                style: const TextStyle(
-                  color: GlassyPrayerHomeWidget._white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  decoration: TextDecoration.none,
-                  fontFamily: font,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ─────────────────── prayer row ───────────────────
-  Widget _buildPrayerRow() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-      decoration: BoxDecoration(
-        color: Colors.white.withAlpha(10),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: widget.prayers.map(_buildPrayerItem).toList(),
       ),
     );
   }
 
-  Widget _buildPrayerItem(PrayerWidgetData prayer) {
-    final color = prayer.isHighlighted
-        ? GlassyPrayerHomeWidget._gold
-        : GlassyPrayerHomeWidget._white;
-    final dimColor = prayer.isHighlighted
-        ? GlassyPrayerHomeWidget._goldDim
-        : GlassyPrayerHomeWidget._dimWhite;
-
-    return Flexible(
+  Widget _prayer(PrayerWidgetData prayer) {
+    final active = prayer.isHighlighted;
+    final color = active ? _gold : _muted;
+    return Expanded(
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(FurqanSpace.xs),
-            decoration: prayer.isHighlighted
-                ? BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: GlassyPrayerHomeWidget._gold.withAlpha(60),
-                        blurRadius: 10,
-                        spreadRadius: 1,
-                      ),
-                    ],
-                  )
-                : null,
-            child: Icon(prayer.icon, color: color, size: 18),
+            height: 1.5,
+            color: active ? _gold : const Color(0x30FFFFFF),
           ),
-          const SizedBox(height: FurqanSpace.xs),
-          Text(
-            prayer.name,
-            style: TextStyle(
-              color: dimColor,
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-              decoration: TextDecoration.none,
-              fontFamily: widget.isArabic ? FurqanType.arabicFamily : 'Roboto',
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: FurqanSpace.xxs),
-          Text(
+          const SizedBox(height: 9),
+          Icon(prayer.icon, color: color, size: 18),
+          const SizedBox(height: 3),
+          _text(prayer.name, 12, color: color),
+          _text(
             prayer.time,
-            style: TextStyle(
-              color: color,
-              fontSize: FurqanType.caption,
-              fontWeight: FontWeight.w600,
-              decoration: TextDecoration.none,
-              fontFamily: widget.isArabic ? FurqanType.arabicFamily : 'Roboto',
-            ),
-            textAlign: TextAlign.center,
+            15,
+            color: active ? _gold : _white,
+            weight: FontWeight.w600,
           ),
         ],
       ),
