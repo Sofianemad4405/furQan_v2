@@ -187,7 +187,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
 
       if (mounted) {
         // Fetch prayer times
-        await context.read<PrayerTimesCubit>().getPrayerTimings(
+        final response = await context.read<PrayerTimesCubit>().getPrayerTimings(
           formattedDate,
           latitude,
           longitude,
@@ -195,10 +195,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
         );
 
         if (!mounted) return;
-        final state = context.read<PrayerTimesCubit>().state;
-        if (state is PrayerTimesLoaded) {
+        if (response != null) {
           await context.read<NotificationService>().scheduleMultiDayPrayerNotifications(
-            today: state.prayerResponseEntity.timings.schedule,
+            today: response.timings.schedule,
             isArabic: context.locale.languageCode == 'ar',
           );
         }

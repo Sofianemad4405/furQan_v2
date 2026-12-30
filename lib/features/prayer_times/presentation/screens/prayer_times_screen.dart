@@ -51,9 +51,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   bool _hasLocationPermission = true; // Track permission state
   bool _useDefaultLocation = false;
   bool _manuallySelected = false;
+  String? _selectedCountryCode;
   // String? _error; // Comment out - only used in commented _buildErrorCard method
   PrayerResponseEntity? _prayerTimes;
   PrayerListItem? _nextPrayer;
+  DateTime? _nextTarget;
+  String? get _todayNextKey =>
+      DateUtils.isSameDay(_nextTarget, DateTime.now()) ? _nextPrayer?.key : null;
   late UnifiedPrayerTimesRepository _repository;
   final _countdown = ValueNotifier('');
   late LocationService locationService;

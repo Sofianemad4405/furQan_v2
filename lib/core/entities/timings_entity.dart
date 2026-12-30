@@ -1,5 +1,6 @@
 class TimingsEntity {
   final String fajr;
+  final DateTime? nextFajr;
   final String sunrise;
   final String dhuhr;
   final String asr;
@@ -13,6 +14,7 @@ class TimingsEntity {
 
   TimingsEntity({
     required this.fajr,
+    this.nextFajr,
     required this.sunrise,
     required this.dhuhr,
     required this.asr,

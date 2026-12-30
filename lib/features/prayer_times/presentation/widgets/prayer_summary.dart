@@ -14,10 +14,12 @@ class PrayerSummary extends StatelessWidget {
     required this.animation,
     required this.countdown,
     required this.nextPrayer,
+    required this.target,
   });
   final Animation<double> animation;
   final ValueListenable<String> countdown;
   final PrayerListItem nextPrayer;
+  final DateTime target;
   @override
   Widget build(BuildContext context) {
     final responsive = Responsive(context);
@@ -197,7 +199,10 @@ class PrayerSummary extends StatelessWidget {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                prayerTimeLabel(context, nextPrayer.time),
+                                prayerTimeLabel(
+                                  context,
+                                  "${target.hour}:${target.minute.toString().padLeft(2, '0')}",
+                                ),
                                 style: TextStyle(
                                   color: Colors.white,
                                   // Smaller time font

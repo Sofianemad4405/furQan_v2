@@ -276,6 +276,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                               animation: _animationController,
                               countdown: _countdown,
                               nextPrayer: _nextPrayer!,
+                              target: _nextTarget!,
                             ),
                         ],
                       ),
@@ -295,7 +296,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                                     PrayerList(
                                       animation: _animationController,
                                       prayers: prayers,
-                                      nextKey: _nextPrayer?.key,
+                                      nextKey: _todayNextKey,
                                       onEdit: _editPrayerTime,
                                       onReset: _resetPrayerTime,
                                     ),
@@ -343,6 +344,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                           animation: _animationController,
                           countdown: _countdown,
                           nextPrayer: _nextPrayer!,
+                          target: _nextTarget!,
                         ),
                         VGap(responsive.sp(16)),
                       ],
@@ -354,7 +356,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                         PrayerList(
                           animation: _animationController,
                           prayers: prayers,
-                          nextKey: _nextPrayer?.key,
+                          nextKey: _todayNextKey,
                           onEdit: _editPrayerTime,
                           onReset: _resetPrayerTime,
                         ),

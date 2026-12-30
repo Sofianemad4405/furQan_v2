@@ -40,16 +40,8 @@ class UnifiedPrayerTimesRepository {
     final targetDate = date ?? DateTime.now();
 
     // Try to get country code from coordinates if not provided
-    String? detectedCountry = countryCode;
-    if (detectedCountry == null) {
-      detectedCountry = await _detectCountryFromCoordinates(
-        latitude,
-        longitude,
-      );
-      if (detectedCountry != null) {
-        await _offlineService.setUserCountry(detectedCountry);
-      }
-    }
+    final detectedCountry =
+        countryCode ?? await _detectCountryFromCoordinates(latitude, longitude);
 
     // Calculate prayer times offline
     final offlineTimes = _offlineService.getPrayerTimes(
@@ -63,8 +55,31 @@ class UnifiedPrayerTimesRepository {
       '✅ Offline prayer times: Fajr=${offlineTimes.fajr}, Dhuhr=${offlineTimes.dhuhr}, Asr=${offlineTimes.asr}, Maghrib=${offlineTimes.maghrib}, Isha=${offlineTimes.isha}',
     );
 
-    // Convert to PrayerResponseEntity for compatibility with existing code
-    return _convertToEntity(offlineTimes);
+    // Use the selected city, including previews. Never recalculate on timer ticks.
+    final tomorrow = DateTime(
+      targetDate.year,
+      targetDate.month,
+      targetDate.day + 1,
+    );
+    final next = _offlineService.getPrayerTimes(
+      latitude: latitude,
+      longitude: longitude,
+      date: tomorrow,
+      countryCode: detectedCountry,
+    );
+    return _convertToEntity(
+      offlineTimes,
+      detectedCountry,
+      PrayerNotificationPlanner.parsePrayerTime(tomorrow, next.fajr),
+    );
+  }
+
+  /// Only confirmed locations may change the method used by offline alerts.
+  Future<void> saveScheduleCountry(PrayerResponseEntity response) async {
+    final country = response.countryCode;
+    if (country != null && country.isNotEmpty) {
+      await _offlineService.setUserCountry(country);
+    }
   }
 
   /// Detect country from coordinates using reverse geocoding
@@ -91,11 +106,16 @@ class UnifiedPrayerTimesRepository {
   }
 
   /// Convert OfflinePrayerTimes to PrayerResponseEntity
-  PrayerResponseEntity _convertToEntity(OfflinePrayerTimes times) {
+  PrayerResponseEntity _convertToEntity(
+    OfflinePrayerTimes times,
+    String? countryCode,
+    DateTime? nextFajr,
+  ) {
     final hijri = gregorianToHijri(times.date);
     return PrayerResponseEntity(
       timings: TimingsEntity(
         fajr: times.fajr,
+        nextFajr: nextFajr,
         sunrise: times.sunrise,
         dhuhr: times.dhuhr,
         asr: times.asr,
@@ -119,6 +139,7 @@ class UnifiedPrayerTimesRepository {
         hijriYear: hijri['year'].toString(),
       ),
       timezone: times.timezone,
+      countryCode: countryCode,
     );
   }
 
@@ -330,9 +351,23 @@ class UnifiedPrayerTimesRepository {
     TimingsEntity timings,
     DateTime now,
   ) {
+    final nextFajr = timings.nextFajr;
+    DateTime? calculatedFajr(DateTime date) {
+      if (nextFajr == null || _prefs.containsKey('custom_time_prayer_fajr')) {
+        return null;
+      }
+      return nextFajr.year == date.year &&
+              nextFajr.month == date.month &&
+              nextFajr.day == date.day
+          ? nextFajr
+          : null;
+    }
+
     final day = _schedule.day(now, supplied: timings.schedule);
     for (final (name, time) in day.prayers) {
-      final prayerTime = PrayerNotificationPlanner.parsePrayerTime(now, time);
+      final prayerTime =
+          (name == 'fajr' ? calculatedFajr(now) : null) ??
+          PrayerNotificationPlanner.parsePrayerTime(now, time);
       if (prayerTime == null) continue;
       final key = name == 'dhuhr' && now.weekday == DateTime.friday
           ? 'prayer_jumuah'
@@ -367,6 +402,7 @@ class UnifiedPrayerTimesRepository {
     // If no prayer left today, show tomorrow's Fajr
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     final tomorrowFajr =
+        calculatedFajr(tomorrow) ??
         PrayerNotificationPlanner.parsePrayerTime(tomorrow, day.fajr) ??
         PrayerNotificationPlanner.parsePrayerTime(tomorrow, timings.fajr);
     if (tomorrowFajr == null) throw const FormatException('Invalid Fajr time');

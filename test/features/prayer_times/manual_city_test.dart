@@ -17,7 +17,12 @@ import '../../localized_app.dart';
 class _Places extends Fake implements PlaceSearchService {
   @override
   Future<List<PlaceResult>> searchPlace(String query) async => [
-    PlaceResult(displayName: 'Cairo, Egypt', lat: 30.04, lon: 31.24),
+    PlaceResult.fromJson({
+      'display_name': 'Cairo, Egypt',
+      'lat': '30.04',
+      'lon': '31.24',
+      'address': {'country_code': 'eg'},
+    }),
     PlaceResult(
       displayName: 'Cairo, Randolph County, Missouri, United States',
       lat: 39.51,
@@ -28,10 +33,13 @@ class _Places extends Fake implements PlaceSearchService {
 
 class _Times extends PrayerTimesCubit {
   Position? selected;
+  String? selectedCountry;
   @override
   Future<PrayerResponseEntity> getPrayerResponseEntity(
-    Position? userPosition,
-  ) async {
+    Position? userPosition, {
+    String? countryCode,
+  }) async {
+    selectedCountry = countryCode;
     selected = userPosition;
     final response =
         await UnifiedPrayerTimesRepository(
@@ -39,7 +47,7 @@ class _Times extends PrayerTimesCubit {
         ).getPrayerTimes(
           latitude: userPosition!.latitude,
           longitude: userPosition.longitude,
-          countryCode: 'EG',
+          countryCode: countryCode,
         );
     emit(PrayerTimesLoaded(prayerResponseEntity: response));
     return response;
@@ -87,6 +95,7 @@ void main() {
       expect(find.textContaining('Randolph County'), findsOneWidget);
       await tester.tap(find.text('Cairo, Egypt'));
       await tester.pumpAndSettle();
+      expect(times.selectedCountry, 'EG');
       expect(times.selected?.latitude, 30.04);
       expect(times.selected?.longitude, 31.24);
       expect(find.text('Location Required'), findsNothing);

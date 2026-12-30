@@ -301,12 +301,19 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
 
       final response = await context
           .read<PrayerTimesCubit>()
-          .getPrayerResponseEntity(effectivePosition);
+          .getPrayerResponseEntity(
+            effectivePosition,
+            countryCode: _selectedCountryCode,
+          );
 
       if (!mounted) return;
 
+      if (response == null) {
+        _updateState(() => _isLoading = false);
+        return;
+      }
       final prefs = await SharedPreferences.getInstance();
-      if (!mounted) return;
+      if (!mounted || effectivePosition != userPosition) return;
       _prayerTimes = response;
       _repository = UnifiedPrayerTimesRepository(prefs);
       prayers = prayerRows(response.timings, prefs, DateTime.now());
@@ -381,8 +388,13 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     final next = prayers
         .where((p) => p.key == status.prayerNameKey)
         .firstOrNull;
-    if (now.minute != _lastDisplayedMinute || _nextPrayer != next) {
-      _updateState(() => _nextPrayer = next);
+    if (now.minute != _lastDisplayedMinute ||
+        _nextPrayer != next ||
+        _nextTarget != status.targetTime) {
+      _updateState(() {
+        _nextPrayer = next;
+        _nextTarget = status.targetTime;
+      });
     }
     _lastDisplayedMinute = now.minute;
   }
@@ -412,6 +424,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
       // A search selects a city for this visit. Only the pin action persists it.
       _updateState(() {
         _manuallySelected = true;
+        _selectedCountryCode = place.countryCode;
         userPosition = position;
         _userAddress = [parts.first, parts.length > 1 ? parts.last : ''];
       });
@@ -488,6 +501,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
       if (mounted) {
         _updateState(() {
           _manuallySelected = false;
+          _selectedCountryCode = null;
           userPosition = position;
         });
       }
@@ -564,7 +578,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
   }
 
   Future<void> _setCurrentLocationAsDefault() async {
-    if (userPosition == null) return;
+    if (userPosition == null || _isLoading || _prayerTimes == null) return;
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -651,6 +665,8 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
   ) async {
     final banner = context.read<PrayerNotificationService>();
     try {
+      await _repository.saveScheduleCountry(response);
+      if (!mounted || _prayerTimes != response) return;
       await context.read<NotificationService>().scheduleMultiDayPrayerNotifications(
         today: response.timings.schedule,
         isArabic: isArabic,
