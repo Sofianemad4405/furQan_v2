@@ -88,6 +88,13 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
+        <!-- Explicit broadcasts replenish the prayer snapshots without opening the app. -->
+        <receiver android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
+            android:exported="false" />
+        <service android:name="es.antonborri.home_widget.HomeWidgetBackgroundService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="true" />
+
         <!-- Prayer Times Home Screen Widget -->
         <receiver android:name=".PrayerTimesWidgetProvider"
             android:exported="true">

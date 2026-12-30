@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:furqan/core/entities/prayer_response_entity.dart';
+import 'package:furqan/core/services/prayer_notification_planner.dart';
 import 'package:furqan/core/services/prayer_schedule_source.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
 import 'package:furqan/features/home_widget/presentation/glassy_prayer_home_widget.dart';
@@ -11,24 +13,22 @@ import 'package:furqan/features/home_widget/services/prayer_widget_schedule.dart
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Service that manages rendering the Glassy Prayer Times Flutter widget
-/// to an image and pushing it to the native home screen widget.
+/// Supplies Android RemoteViews and the iOS widget snapshot.
 class HomeWidgetService {
   /// Background task entry point for periodic widget updates
   @pragma('vm:entry-point')
   static Future<void> backgroundCallback(Uri? uri) async {
     log('🔔 PrayerWidget Background Task: ${uri?.toString() ?? "update"}');
     try {
-      // Background callbacks run in a fresh isolate — ensure the logo
-      // is loaded before we render the widget image.
-      await GlassyPrayerHomeWidget.preloadLogo();
-      await updateHomeScreenWidget();
+      await (await SharedPreferences.getInstance()).reload();
+      await updateHomeScreenWidget(background: true);
     } catch (e, stackTrace) {
       log('❌ Prayer widget background callback error: $e\n$stackTrace');
     }
   }
 
   static const _androidWidgetName = 'PrayerTimesWidgetProvider';
+  static const _androidProvider = 'com.sofiiiaaan.furqan.$_androidWidgetName';
   static const _iOSWidgetName = 'PrayerTimesWidget';
   static const _imageKey = 'prayer_widget_background';
   static const _countdownKey = 'next_prayer_countdown';
@@ -38,9 +38,7 @@ class HomeWidgetService {
   static Future<void> initialize() async {
     try {
       await HomeWidget.setAppGroupId('group.com.sofiiiaaan.furqan');
-      // Pre-load the logo into memory so the widget image always has the
-      // logo on the very first render (no dependency on locale change).
-      await GlassyPrayerHomeWidget.preloadLogo();
+      if (Platform.isIOS) await GlassyPrayerHomeWidget.preloadLogo();
       log('✅ HomeWidget initialized');
     } catch (e) {
       log('❌ HomeWidget init failed: $e');
@@ -53,7 +51,6 @@ class HomeWidgetService {
   /// Returns [false] if pinning is not supported.
   static Future<bool> requestPinWidget() async {
     try {
-      // Check if widget already exists
       // Check if widget already exists
       final List<int>? rawIds = await _channel.invokeListMethod<int>(
         'getPrayerWidgetIds',
@@ -71,12 +68,12 @@ class HomeWidgetService {
       // Check if pin-to-home is supported (Android 8.0+)
       final supported = await HomeWidget.isRequestPinWidgetSupported() ?? false;
       if (supported) {
-        // Pre-render the widget image so it's ready in SharedPrefs before
+        // Save the schedule before
         // the first onUpdate() fires after the user places the widget.
         await updateHomeScreenWidget();
         await HomeWidget.requestPinWidget(
           name: _androidWidgetName,
-          qualifiedAndroidName: 'com.sofiiiaaan.furqan.$_androidWidgetName',
+          qualifiedAndroidName: _androidProvider,
         );
         return true;
       }
@@ -88,35 +85,12 @@ class HomeWidgetService {
     }
   }
 
-  /// Computes current prayer data, renders the Flutter widget to a PNG,
-  /// and triggers a native widget update.
-  static Future<void> updateHomeScreenWidget() async {
+  static Future<void> updateHomeScreenWidget({bool background = false}) async {
     try {
-      final widget = await _buildWidgetWithLiveData();
-
-      // renderFlutterWidget requires a platform view (implicitView).
-      // In the WorkManager background isolate this is always null, so the
-      // render is skipped but the native update (with the fresh timestamp
-      // saved by _buildWidgetWithLiveData) still fires.
-      if (ui.PlatformDispatcher.instance.implicitView != null) {
-        try {
-          await GlassyPrayerHomeWidget.preloadLogo();
-          await HomeWidget.renderFlutterWidget(
-            widget,
-            key: _imageKey,
-            logicalSize: const Size(380, 200),
-            pixelRatio: 3.0,
-          );
-        } catch (renderErr) {
-          log('⚠️ Widget image render failed: $renderErr');
-          // Not fatal — native layer will keep the last PNG and use new timestamp.
-        }
-      }
-
-      // Always trigger a native refresh so the Chronometer picks up the
-      // updated next_prayer_timestamp even when rendering was skipped.
+      await _publishSchedule(background);
       await HomeWidget.updateWidget(
         name: _androidWidgetName,
+        qualifiedAndroidName: _androidProvider,
         iOSName: _iOSWidgetName,
       );
 
@@ -128,183 +102,143 @@ class HomeWidgetService {
 
   // ───────── private helpers ─────────
 
-  static Future<GlassyPrayerHomeWidget> _buildWidgetWithLiveData() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final repo = UnifiedPrayerTimesRepository(prefs);
+  static Future<void> _publishSchedule(bool background) async {
+    final prefs = await SharedPreferences.getInstance();
+    final source = PrayerScheduleSource(prefs);
+    final now = DateTime.now();
 
-      final schedule = PrayerScheduleSource(prefs);
-      final (lat, lng) = schedule.coordinates;
-      final now = DateTime.now();
+    final isArabic = (prefs.getString('locale') ?? '').contains('ar');
+    final cityName = widgetCity(prefs, isArabic);
 
-      // Get city name from cached address
-      String cityName = 'Makkah, KSA';
-      final addressList = prefs.getStringList('user_address');
-      final isArabic = (prefs.getString('locale') ?? '').contains('ar');
-
-      if (addressList != null && addressList.isNotEmpty) {
-        // Address is stored as [line1, line2]
-        // Translate city names to match current locale
-        cityName = _translateCityName(
-          addressList.join(isArabic ? ' - ' : ', '),
-          isArabic,
-        );
-      } else {
-        // Fallback or explicit user city
-        String storedCity = prefs.getString('user_city') ?? 'Makkah';
-        // Normalize Makkah check
-        if (storedCity.toLowerCase().trim() == 'makkah' ||
-            storedCity.toLowerCase().trim() == 'mecca') {
-          cityName = isArabic ? 'مكة المكرمة' : 'Makkah';
-        } else {
-          cityName = storedCity;
-        }
-      }
-
-      final response = await repo.getPrayerTimes(
-        latitude: lat,
-        longitude: lng,
-        date: now,
-      );
-
-      final widget = await _fromPrayerResponse(
-        response,
-        cityName,
-        isArabic,
-        schedule,
-        now,
-      );
-      return widget;
-    } catch (e) {
-      log('⚠️ Using demo widget data: $e');
-      // Pass locale to demo fallback
-      final prefs = await SharedPreferences.getInstance();
-      final isArabic = (prefs.getString('locale') ?? '').contains('ar');
-      final demo = GlassyPrayerHomeWidget.demo(isArabic: isArabic);
-      // Save a demo timestamp so the Chronometer has a target to count down to.
-      await HomeWidget.saveWidgetData(
-        'next_prayer_timestamp',
-        demo.targetDate.millisecondsSinceEpoch,
-      );
-      return demo;
-    }
-  }
-
-  /// Maps a [PrayerResponseEntity] to the widget UI.
-  static Future<GlassyPrayerHomeWidget> _fromPrayerResponse(
-    PrayerResponseEntity response,
-    String cityName,
-    bool isArabic,
-    PrayerScheduleSource schedule,
-    DateTime now,
-  ) async {
-    final t = response.timings;
-
-    final days = schedule.daysFrom(
-      now,
-      count: 2,
-      today: (
+    // Foreground updates refresh the saved calculation country. A background
+    // refill uses the same saved method without calling the geocoder.
+    PrayerTimesForDay? todayTimes;
+    if (!background) {
+      final (lat, lng) = source.coordinates;
+      final response = await UnifiedPrayerTimesRepository(
+        prefs,
+      ).getPrayerTimes(latitude: lat, longitude: lng, date: now);
+      final t = response.timings;
+      todayTimes = (
         fajr: t.fajr,
         dhuhr: t.dhuhr,
         asr: t.asr,
         maghrib: t.maghrib,
         isha: t.isha,
-      ),
-    );
-    final today = days.first;
-    final rawPrayers = [
-      _RawPrayer('Fajr', today.fajr, Icons.nights_stay_rounded),
-      _RawPrayer('Dhuhr', today.dhuhr, Icons.wb_sunny_rounded),
-      _RawPrayer('Asr', today.asr, Icons.wb_twilight_rounded),
-      _RawPrayer('Maghrib', today.maghrib, Icons.wb_twilight_rounded),
-      _RawPrayer('Isha', today.isha, Icons.dark_mode_rounded),
-    ];
+      );
+    }
+    final days = source.daysFrom(now, count: 2, today: todayTimes);
+    final schedule = buildSchedule(days, cityName, isArabic);
+    if (Platform.isAndroid) {
+      // Publish a single consistent schedule. Android selects the next prayer
+      // without decoding images or starting a Flutter engine at each alarm.
+      final saved = await HomeWidget.saveWidgetData(
+        'prayer_widget_schedule',
+        jsonEncode(schedule),
+      );
+      if (saved != true) throw StateError('Could not save widget schedule');
+      return;
+    }
 
-    final upcoming = PrayerWidgetSchedule.upcomingPrayers(now: now, days: days);
-    final next = upcoming.first;
-    final targetDate = next.date;
-    final upcomingTimestamps = upcoming.map(
-      (prayer) => prayer.date.millisecondsSinceEpoch,
-    );
-    final countdownText = _formatCountdown(
-      targetDate.difference(now),
-      isArabic,
-    );
-    final dualDate = PrayerWidgetSchedule.formatDualDate(
-      now,
-      isArabic: isArabic,
-    );
-
-    // Save data for Native Widget (if supported)
+    final today = schedule.first;
+    final next = PrayerWidgetSchedule.upcomingPrayers(
+      now: now,
+      days: days,
+    ).first;
+    final target = next.date;
+    final dates = PrayerWidgetSchedule.formatDualDate(now, isArabic: isArabic);
     await HomeWidget.saveWidgetData(
       'next_prayer_timestamp',
-      targetDate.millisecondsSinceEpoch,
+      target.millisecondsSinceEpoch,
     );
-    await HomeWidget.saveWidgetData(
-      'prayer_schedule_timestamps',
-      upcomingTimestamps.join(','),
-    );
-    await HomeWidget.saveWidgetData('hijri_date', dualDate.hijri);
-    await HomeWidget.saveWidgetData('gregorian_date', dualDate.gregorian);
+    await HomeWidget.saveWidgetData('hijri_date', dates.hijri);
+    await HomeWidget.saveWidgetData('gregorian_date', dates.gregorian);
     await HomeWidget.saveWidgetData('is_arabic', isArabic);
-    await HomeWidget.saveWidgetData(_countdownKey, countdownText);
-
-    // Build prayer data list – highlight the next prayer
-    final prayers = rawPrayers.map((p) {
-      return PrayerWidgetData(
-        name: _getLocalizedPrayerName(p.name, isArabic),
-        time: _formatTime12Short(p.time, isArabic),
-        icon: p.icon,
-        isHighlighted: p.name == next.name && targetDate.day == now.day,
-      );
-    }).toList();
-
-    return GlassyPrayerHomeWidget(
-      locationName: cityName,
-      nextPrayerName: _getLocalizedPrayerName(next.name, isArabic),
-      nextPrayerTime: _formatTime12Short(next.time, isArabic),
-      nextPrayerLabel: isArabic ? 'الصلاة القادمة' : 'Next Prayer',
-      hijriDate: dualDate.hijri,
-      gregorianDate: dualDate.gregorian,
-      targetDate: targetDate,
-      prayers: prayers,
-      isArabic: isArabic,
+    await HomeWidget.saveWidgetData(
+      _countdownKey,
+      _formatCountdown(target.difference(now), isArabic),
+    );
+    if (ui.PlatformDispatcher.instance.implicitView == null) return;
+    await GlassyPrayerHomeWidget.preloadLogo();
+    const icons = [
+      Icons.nights_stay_rounded,
+      Icons.wb_sunny_rounded,
+      Icons.wb_twilight_rounded,
+      Icons.wb_twilight_rounded,
+      Icons.dark_mode_rounded,
+    ];
+    await HomeWidget.renderFlutterWidget(
+      GlassyPrayerHomeWidget(
+        locationName: cityName,
+        nextPrayerName: PrayerNotificationPlanner.localizedPrayerName(
+          next.name,
+          isArabic,
+        ),
+        nextPrayerTime: _formatTime12Short(target, isArabic),
+        nextPrayerLabel: isArabic ? 'الصلاة القادمة' : 'Next Prayer',
+        hijriDate: dates.hijri,
+        gregorianDate: dates.gregorian,
+        targetDate: target,
+        isArabic: isArabic,
+        prayers: [
+          for (final (i, p) in today.prayers.indexed)
+            PrayerWidgetData(
+              name: p.name,
+              time: p.time,
+              icon: icons[i],
+              isHighlighted: p.timestamp == target.millisecondsSinceEpoch,
+            ),
+        ],
+      ),
+      key: _imageKey,
+      logicalSize: const Size(380, 200),
+      pixelRatio: 3.0,
     );
   }
 
-  static String _formatTime12Short(String time24, bool isArabic) {
-    final cleaned = time24.split(' ').first.split('(').first.trim();
-    final parts = cleaned.split(':');
-    final hour = int.parse(parts[0]);
-    final minute = parts[1];
-
-    // Standard 12h logic
-    final h12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-
-    final String timeEn = '$h12:$minute';
-
-    if (isArabic) {
-      return _toArabicDigits(timeEn);
-    }
-    return timeEn;
+  @visibleForTesting
+  static List<WidgetDay> buildSchedule(
+    List<DailyPrayerScheduleInput> days,
+    String city,
+    bool isArabic,
+  ) {
+    return [
+      for (final day in days)
+        WidgetDay(
+          date: day.date,
+          city: city,
+          isArabic: isArabic,
+          prayers: [
+            for (final (key, time) in day.prayers)
+              _widgetPrayer(day.date, key, time, isArabic),
+          ],
+        ),
+    ];
   }
 
-  static String _getLocalizedPrayerName(String key, bool isArabic) {
-    if (!isArabic) return key;
-    switch (key) {
-      case 'Fajr':
-        return 'الفجر';
-      case 'Dhuhr':
-        return 'الظهر';
-      case 'Asr':
-        return 'العصر';
-      case 'Maghrib':
-        return 'المغرب';
-      case 'Isha':
-        return 'العشاء';
-      default:
-        return key;
+  static WidgetPrayer _widgetPrayer(
+    DateTime date,
+    String key,
+    String time,
+    bool isArabic,
+  ) {
+    final target = PrayerWidgetSchedule.parseTimeOnDate(date, time);
+    if (target == null) {
+      // Android requires five valid entries. Leave the prior schedule intact.
+      throw FormatException('Invalid widget prayer time for $key', time);
     }
+    return WidgetPrayer(
+      PrayerNotificationPlanner.localizedPrayerName(key, isArabic),
+      _formatTime12Short(target, isArabic),
+      target.millisecondsSinceEpoch,
+    );
+  }
+
+  static String _formatTime12Short(DateTime target, bool isArabic) {
+    final hour = target.hour % 12;
+    final time =
+        "${hour == 0 ? 12 : hour}:${target.minute.toString().padLeft(2, '0')}";
+    return isArabic ? PrayerWidgetSchedule.toArabicDigits(time) : time;
   }
 
   static String _formatCountdown(Duration remaining, bool isArabic) {
@@ -316,18 +250,34 @@ class HomeWidgetService {
 
     final formatted =
         '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
-    return isArabic ? _toArabicDigits(formatted) : formatted;
+    return isArabic
+        ? PrayerWidgetSchedule.toArabicDigits(formatted)
+        : formatted;
   }
 
-  static String _toArabicDigits(String input) {
-    const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-    const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-
-    String result = input;
-    for (int i = 0; i < english.length; i++) {
-      result = result.replaceAll(english[i], arabic[i]);
+  @visibleForTesting
+  static String widgetCity(SharedPreferences prefs, bool isArabic) {
+    // GPS can update user_address independently of a pinned prayer location.
+    final pinnedCity = prefs.getString('default_city')?.trim() ?? '';
+    final pinned =
+        prefs.getBool('use_default_location') == true &&
+        prefs.getDouble('default_latitude') != null &&
+        prefs.getDouble('default_longitude') != null &&
+        pinnedCity.isNotEmpty;
+    final lines = pinned
+        ? [pinnedCity, prefs.getString('default_country') ?? '']
+        : prefs.getStringList('user_address') ?? const <String>[];
+    final address = lines
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .join(isArabic ? ' - ' : ', ');
+    if (address.isNotEmpty) return _translateCityName(address, isArabic);
+    final city = prefs.getString('user_city')?.trim() ?? '';
+    if (city.isEmpty ||
+        const {'makkah', 'mecca'}.contains(city.toLowerCase())) {
+      return isArabic ? 'مكة المكرمة' : 'Makkah';
     }
-    return result;
+    return _translateCityName(city, isArabic);
   }
 
   /// Translate common city names to match locale
@@ -402,9 +352,37 @@ class HomeWidgetService {
   }
 }
 
-class _RawPrayer {
+class WidgetPrayer {
   final String name;
   final String time;
-  final IconData icon;
-  const _RawPrayer(this.name, this.time, this.icon);
+  final int timestamp;
+  const WidgetPrayer(this.name, this.time, this.timestamp);
+  Map<String, Object> toJson() => {
+    'name': name,
+    'time': time,
+    'timestamp': timestamp,
+  };
+}
+
+class WidgetDay {
+  final DateTime date;
+  final String city;
+  final bool isArabic;
+  final List<WidgetPrayer> prayers;
+  const WidgetDay({
+    required this.date,
+    required this.city,
+    required this.isArabic,
+    required this.prayers,
+  });
+  Map<String, Object> toJson() => {
+    'start': date.millisecondsSinceEpoch,
+    'date': PrayerWidgetSchedule.formatDualDate(
+      date,
+      isArabic: isArabic,
+    ).combined,
+    'city': city,
+    'arabic': isArabic,
+    'prayers': prayers,
+  };
 }
