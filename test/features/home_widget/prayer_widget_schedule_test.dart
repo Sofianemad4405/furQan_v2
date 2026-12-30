@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:furqan/core/services/prayer_notification_planner.dart';
@@ -9,6 +10,42 @@ import 'package:furqan/features/home_widget/presentation/glassy_prayer_home_widg
 import 'package:furqan/features/home_widget/services/prayer_widget_schedule.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'failed publication neither pins nor claims an existing widget updated',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'custom_time_prayer_isha': '24:01',
+      });
+      const idsChannel = MethodChannel('com.sofiiiaaan.furqan/widget');
+      const widgetChannel = MethodChannel('home_widget');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      var ids = <int>[];
+      final calls = <String>[];
+      messenger.setMockMethodCallHandler(idsChannel, (call) async => ids);
+      messenger.setMockMethodCallHandler(widgetChannel, (call) async {
+        calls.add(call.method);
+        return true;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(idsChannel, null);
+        messenger.setMockMethodCallHandler(widgetChannel, null);
+      });
+      await expectLater(
+        HomeWidgetService.requestPinWidget(),
+        throwsFormatException,
+      );
+      ids = [42];
+      await expectLater(
+        HomeWidgetService.requestPinWidget(),
+        throwsFormatException,
+      );
+      expect(calls, ['isRequestPinWidgetSupported']);
+    },
+  );
+
   group('PrayerWidgetSchedule', () {
     final days = [
       DailyPrayerScheduleInput(
@@ -42,6 +79,41 @@ void main() {
       expect(HomeWidgetService.widgetCity(prefs, true), 'القاهرة');
       expect(HomeWidgetService.widgetCity(prefs, false), 'Cairo');
       await prefs.setBool('use_default_location', false);
+      expect(
+        HomeWidgetService.widgetCity(prefs, false),
+        'Riyadh, Saudi Arabia',
+      );
+    });
+
+    test('an unresolved GPS fix does not display a fallback city', () async {
+      SharedPreferences.setMockInitialValues({
+        'use_default_location': false,
+        'cached_latitude': 30.04,
+        'cached_longitude': 31.24,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      expect(HomeWidgetService.widgetCity(prefs, false), isEmpty);
+    });
+
+    test('pinned coordinates never use a different GPS city', () async {
+      SharedPreferences.setMockInitialValues({
+        'use_default_location': true,
+        'default_latitude': 30.04,
+        'default_longitude': 31.24,
+        'default_city': ' ',
+        'default_country': 'Egypt',
+        'user_address': <String>['Riyadh', 'Saudi Arabia'],
+      });
+      final prefs = await SharedPreferences.getInstance();
+      expect(HomeWidgetService.widgetCity(prefs, false), 'Egypt');
+      await prefs.remove('default_country');
+      expect(HomeWidgetService.widgetCity(prefs, false), isEmpty);
+      // Legacy preferences use default coordinates only without a cached pair.
+      await prefs.remove('use_default_location');
+      await prefs.setString('default_city', 'Cairo');
+      expect(HomeWidgetService.widgetCity(prefs, false), 'Cairo');
+      await prefs.setDouble('cached_latitude', 24.71);
+      await prefs.setDouble('cached_longitude', 46.67);
       expect(
         HomeWidgetService.widgetCity(prefs, false),
         'Riyadh, Saudi Arabia',

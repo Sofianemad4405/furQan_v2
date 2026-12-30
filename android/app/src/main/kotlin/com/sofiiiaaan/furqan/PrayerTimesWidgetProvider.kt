@@ -93,7 +93,15 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
             null
         }
         if (selection == null || selection.refill) triggerFlutterUpdate(context)
-        if (selection == null) return
+        if (selection == null) {
+            // A delayed refill must not leave a negative countdown on the launcher.
+            val expired = RemoteViews(context.packageName, R.layout.prayer_times_widget)
+            expired.setChronometer(R.id.prayer_widget_chronometer, 0L, null, false)
+            expired.setViewVisibility(R.id.prayer_widget_chronometer, android.view.View.GONE)
+            expired.setTextViewText(R.id.next_prayer, "")
+            appWidgetManager.partiallyUpdateAppWidget(appWidgetIds, expired)
+            return
+        }
         val (today, upcoming) = selection
         val target = upcoming.getLong("timestamp")
         val name = upcoming.getString("name")

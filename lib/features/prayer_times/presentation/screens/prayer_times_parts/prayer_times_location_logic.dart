@@ -437,21 +437,8 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     if (_isLoading) return;
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(
-        _PrayerTimesScreenState._keyUseDefaultLocation,
-        false,
-      );
-
-      if (mounted) {
-        _updateState(() {
-          _useDefaultLocation = false;
-          _isLoading = true;
-        });
-        _locationSpinController.repeat();
-      } else {
-        _useDefaultLocation = false;
-      }
+      _updateState(() => _isLoading = true);
+      _locationSpinController.repeat();
 
       // Step 1: Check if location service is enabled
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -482,7 +469,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
 
       if (permission == LocationPermission.denied) {
         // User declined permission again
-        if (mounted) {
+        if (mounted && !_useDefaultLocation) {
           _updateState(() => _hasLocationPermission = false);
         }
         return;
@@ -498,25 +485,27 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
       ).timeout(const Duration(seconds: 15));
 
-      if (mounted) {
-        _updateState(() {
-          _manuallySelected = false;
-          _selectedCountryCode = null;
-          userPosition = position;
-        });
-      }
+      if (!mounted) return;
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      // Keep the pin until GPS succeeds. Never publish the old city with new times.
       await locationService.saveCachedPosition(position);
-
-      // Step 5: Refresh prayer times immediately
-      await _loadPrayerTimes(position: position);
-
-      // Step 6: Reverse-geocode address in background
-      unawaited(() async {
-        final resolved = await _loadAddressForPosition(position);
-        if (!resolved) {
-          await _loadAddress();
-        }
-      }());
+      await prefs.remove('user_address');
+      await prefs.remove('cached_user_city');
+      await prefs.remove('cached_user_country');
+      await prefs.setBool(_PrayerTimesScreenState._keyUseDefaultLocation, false);
+      if (!mounted) return;
+      _updateState(() {
+        _useDefaultLocation = false;
+        _manuallySelected = false;
+        _selectedCountryCode = null;
+        _userAddress = null;
+        userPosition = position;
+      });
+      await _loadAddressForPosition(position);
+      if (mounted && userPosition == position && !_useDefaultLocation) {
+        await _loadPrayerTimes(position: position);
+      }
     } catch (e) {
       log('Error switching to current location: $e');
     } finally {
@@ -530,7 +519,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     }
   }
 
-  Future<bool> _loadAddressForPosition(Position position) async {
+  Future<void> _loadAddressForPosition(Position position) async {
     try {
       final locale = context.locale;
       final isArabic = locale.languageCode == 'ar';
@@ -540,7 +529,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
         position.longitude,
       ).timeout(const Duration(seconds: 10));
 
-      if (placemarks.isEmpty) return false;
+      if (placemarks.isEmpty) return;
 
       final place = placemarks.first;
       final separator = isArabic ? ' ، ' : ', ';
@@ -555,25 +544,17 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
         place.country,
       ].where((e) => e != null && e.trim().isNotEmpty).join(separator);
 
-      if (mounted) {
-        _updateState(() {
-          _userAddress = [line1, line2];
-        });
-      } else {
-        _userAddress = [line1, line2];
-      }
-
       final prefs = await SharedPreferences.getInstance();
+      if (!mounted || userPosition != position || _useDefaultLocation) return;
+      _updateState(() {
+        _userAddress = [line1, line2];
+        _selectedCountryCode = place.isoCountryCode;
+      });
+      await prefs.setStringList('user_address', [line1, line2]);
       await prefs.setString('cached_user_city', line1);
       await prefs.setString('cached_user_country', line2);
-      if (_prayerTimes != null) {
-        await prefs.setString('cached_user_timezone', _prayerTimes!.timezone);
-      }
-
-      return true;
     } catch (e) {
       log('Error loading address for position: $e');
-      return false;
     }
   }
 

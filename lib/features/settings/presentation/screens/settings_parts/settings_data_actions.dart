@@ -88,12 +88,9 @@ extension _SettingsDataActions on _SettingsScreenState {
     }
   }
 
-  /// Renders the prayer widget image and pins it to the home screen.
+  /// Publish the schedule before requesting a launcher widget.
   Future<void> _pinPrayerWidget(BuildContext context, bool isDark) async {
     try {
-      // First render the latest widget image
-      await HomeWidgetService.updateHomeScreenWidget();
-
       // Check if pin-to-home is supported and handle single instance
       final success = await HomeWidgetService.requestPinWidget();
       if (!success) {

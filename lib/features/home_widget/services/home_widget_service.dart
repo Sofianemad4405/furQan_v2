@@ -60,16 +60,15 @@ class HomeWidgetService {
         log(
           'ℹ️ Widget already exists (ID: ${widgetIds.first}), updating instead of creating new one.',
         );
-        await updateHomeScreenWidget();
+        await _publishAndUpdate();
         return true;
       }
 
       // Check if pin-to-home is supported (Android 8.0+)
       final supported = await HomeWidget.isRequestPinWidgetSupported() ?? false;
       if (supported) {
-        // Save the schedule before
-        // the first onUpdate() fires after the user places the widget.
-        await updateHomeScreenWidget();
+        // The first onUpdate reads this schedule as soon as the widget is placed.
+        await _publishSchedule();
         await HomeWidget.requestPinWidget(
           name: _androidWidgetName,
           qualifiedAndroidName: _androidProvider,
@@ -86,13 +85,7 @@ class HomeWidgetService {
 
   static Future<void> updateHomeScreenWidget() async {
     try {
-      await _publishSchedule();
-      await HomeWidget.updateWidget(
-        name: _androidWidgetName,
-        qualifiedAndroidName: _androidProvider,
-        iOSName: _iOSWidgetName,
-      );
-
+      await _publishAndUpdate();
       log('✅ Home screen widget updated');
     } catch (e) {
       log('❌ Failed to update home screen widget: $e');
@@ -100,6 +93,16 @@ class HomeWidgetService {
   }
 
   // ───────── private helpers ─────────
+
+  // Pin requests must surface publication failures to the settings screen.
+  static Future<void> _publishAndUpdate() async {
+    await _publishSchedule();
+    await HomeWidget.updateWidget(
+      name: _androidWidgetName,
+      qualifiedAndroidName: _androidProvider,
+      iOSName: _iOSWidgetName,
+    );
+  }
 
   static Future<void> _publishSchedule() async {
     final prefs = await SharedPreferences.getInstance();
@@ -241,20 +244,28 @@ class HomeWidgetService {
   @visibleForTesting
   static String widgetCity(SharedPreferences prefs, bool isArabic) {
     // GPS can update user_address independently of a pinned prayer location.
-    final pinnedCity = prefs.getString('default_city')?.trim() ?? '';
     final pinned =
-        prefs.getBool('use_default_location') == true &&
-        prefs.getDouble('default_latitude') != null &&
-        prefs.getDouble('default_longitude') != null &&
-        pinnedCity.isNotEmpty;
+        prefs.getBool('use_default_location') != false &&
+        PrayerScheduleSource(prefs).savedCoordinates ==
+            (
+              prefs.getDouble('default_latitude'),
+              prefs.getDouble('default_longitude'),
+            );
     final lines = pinned
-        ? [pinnedCity, prefs.getString('default_country') ?? '']
+        ? [
+            prefs.getString('default_city') ?? '',
+            prefs.getString('default_country') ?? '',
+          ]
         : prefs.getStringList('user_address') ?? const <String>[];
     final address = lines
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty)
         .join(isArabic ? ' - ' : ', ');
-    if (address.isNotEmpty) return _translateCityName(address, isArabic);
+    if (pinned || address.isNotEmpty) {
+      return _translateCityName(address, isArabic);
+    }
+    // A GPS fix can arrive before its address or without a network connection.
+    if (PrayerScheduleSource(prefs).savedCoordinates != null) return '';
     final city = prefs.getString('user_city')?.trim() ?? '';
     if (city.isEmpty ||
         const {'makkah', 'mecca'}.contains(city.toLowerCase())) {
