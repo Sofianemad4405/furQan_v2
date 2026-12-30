@@ -19,6 +19,8 @@ class LocationService {
 
   LocationService(this._prefs);
 
+  bool get hasPinnedLocation => _prefs.getBool('use_default_location') == true;
+
   /// Check if location permission is already granted (without requesting)
   Future<bool> isLocationPermissionGranted() async {
     try {

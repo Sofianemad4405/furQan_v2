@@ -26,7 +26,7 @@ class PrayerScheduleSource {
   PrayerScheduleSource(this._prefs)
     : _offline = OfflinePrayerTimesService(_prefs);
 
-  (double, double) get coordinates {
+  (double, double)? get savedCoordinates {
     (double, double)? pair(String prefix) {
       final lat = _prefs.getDouble('${prefix}_latitude');
       final lon = _prefs.getDouble('${prefix}_longitude');
@@ -37,9 +37,11 @@ class PrayerScheduleSource {
     return (useDefault == true ? pair('default') : null) ??
         pair('cached') ??
         (useDefault == null ? pair('default') : null) ??
-        pair('user') ??
-        (kDefaultLatitude, kDefaultLongitude);
+        pair('user');
   }
+
+  (double, double) get coordinates =>
+      savedCoordinates ?? (kDefaultLatitude, kDefaultLongitude);
 
   List<DailyPrayerScheduleInput> daysFrom(
     DateTime now, {

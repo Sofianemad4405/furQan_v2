@@ -113,69 +113,19 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       final prefsInstance = await SharedPreferences.getInstance();
       final locationService = LocationService(prefsInstance);
 
-      // Determine coordinates to use
-      double? latitude;
-      double? longitude;
-
-      // FIRST: Check if user has set a default location
-      final useDefaultLocation =
-          prefsInstance.getBool('use_default_location') ?? false;
-
-      if (useDefaultLocation) {
-        // Use the default location set by user
-        latitude = prefsInstance.getDouble('cached_latitude');
-        longitude = prefsInstance.getDouble('cached_longitude');
-
-        if (latitude != null && longitude != null) {
-          log('📍 Using default location: $latitude, $longitude');
-        } else {
-          // Fallback to old default location keys if cached not available
-          latitude = prefsInstance.getDouble('default_latitude');
-          longitude = prefsInstance.getDouble('default_longitude');
-
-          if (latitude != null && longitude != null) {
-            log('📍 Using default location (fallback): $latitude, $longitude');
-          }
-        }
-      }
-
-      // SECOND: If no default location, check permission and get current location
-      if (latitude == null || longitude == null) {
-        final permissionGranted = await locationService
-            .isLocationPermissionGranted();
-
-        if (!permissionGranted) {
-          log(
-            '📍 Location permission not granted - skipping prayer times fetch',
-          );
-          return;
-        }
-
+      final source = PrayerScheduleSource(prefsInstance);
+      var coordinates = locationService.hasPinnedLocation
+          ? source.savedCoordinates
+          : null;
+      if (coordinates == null) {
+        if (!await locationService.isLocationPermissionGranted()) return;
         final position = await locationService.getCurrentLocation();
-
-        if (position != null) {
-          latitude = position.latitude;
-          longitude = position.longitude;
-          log('📍 Using current location: $latitude, $longitude');
-        } else {
-          // Last resort: try any cached location
-          latitude =
-              prefsInstance.getDouble('cached_latitude') ?? prefs.userLatitude;
-          longitude =
-              prefsInstance.getDouble('cached_longitude') ??
-              prefs.userLongitude;
-
-          if (latitude != null && longitude != null) {
-            log('📍 Using last cached location: $latitude, $longitude');
-          }
-        }
+        coordinates = position == null
+            ? source.savedCoordinates
+            : (position.latitude, position.longitude);
       }
-
-      // Only fetch if we have valid coordinates
-      if (latitude == null || longitude == null) {
-        log('📍 No location available - skipping prayer times fetch');
-        return;
-      }
+      if (coordinates == null) return;
+      final (latitude, longitude) = coordinates;
 
       // Store current coordinates for change detection
       _lastLatitude = latitude;
@@ -231,15 +181,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   Future<void> _checkAndRefreshIfLocationChanged() async {
     try {
       final prefsInstance = await SharedPreferences.getInstance();
-      final currentLat = prefsInstance.getDouble('cached_latitude');
-      final currentLng = prefsInstance.getDouble('cached_longitude');
-
-      // Check if location has changed
-      if (currentLat != null && currentLng != null) {
-        if (_lastLatitude != currentLat || _lastLongitude != currentLng) {
-          log('📍 Location changed detected - refreshing prayer times');
-          await _fetchPrayerTimes();
-        }
+      final current = PrayerScheduleSource(prefsInstance).savedCoordinates;
+      if (current != null && current != (_lastLatitude, _lastLongitude)) {
+        await _fetchPrayerTimes();
       }
     } catch (e) {
       log('⚠️ Error checking location change: $e');

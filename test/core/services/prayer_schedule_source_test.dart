@@ -93,6 +93,9 @@ void main() {
       await prefs.setDouble('user_latitude', 40.7);
       await prefs.setDouble('user_longitude', -74.0);
       expect(source.coordinates, (40.7, -74.0));
+      await prefs.remove('user_longitude');
+      expect(source.savedCoordinates, isNull);
+      expect(source.coordinates, (21.4225, 39.8262));
     },
   );
 

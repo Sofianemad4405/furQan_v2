@@ -41,7 +41,7 @@ class LocaleCubit extends Cubit<Locale> {
     try {
       final locationService = sl<LocationService>();
       // Refresh address using the new locale context
-      if (context.mounted) {
+      if (context.mounted && !locationService.hasPinnedLocation) {
         await locationService.getUserAddress(context);
       }
 
