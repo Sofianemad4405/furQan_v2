@@ -253,7 +253,7 @@ class _RootPageState extends State<RootPage> {
                       context.read<StatsCubit>().loadStats();
                     }
                     if (_currentIndex == index) {
-                      _navKeys[index].currentState!.popUntil(
+                      _navKeys[index].currentState?.popUntil(
                         (route) => route.isFirst,
                       );
                     } else {

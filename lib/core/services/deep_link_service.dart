@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/app/furqan.dart';
+import 'package:furqan/core/quran/surah_catalog.dart' show getVerseCount;
 import 'package:furqan/features/reading/presentation/screens/mode_selection.dart';
 import 'package:furqan/app/root_page.dart';
 
@@ -24,46 +25,11 @@ class DeepLinkService {
 
   /// Initialize deep link handling for cold start and foreground links
   void init() {
-    _initDeepLinks();
-  }
-
-  Future<void> _initDeepLinks() async {
-    try {
-      // Check for cold start link (app opened from closed state)
-      // getInitialLink() or getInitialLinkString() may vary by app_links version
-      try {
-        final initialLink = await _appLinks.getInitialLinkString();
-        if (initialLink != null) {
-          final uri = Uri.parse(initialLink);
-          log('🔗 Cold start deep link: $uri');
-          _handleDeepLink(uri);
-        }
-      } catch (e) {
-        // If getInitialLinkString doesn't exist, try getInitialLink
-        try {
-          final initialUri = await _appLinks.getInitialLink();
-          if (initialUri != null) {
-            log('🔗 Cold start deep link: $initialUri');
-            _handleDeepLink(initialUri);
-          }
-        } catch (_) {
-          // Method doesn't exist in this version, skip initial link check
-          log('⚠️ Initial link check not supported in this app_links version');
-        }
-      }
-    } catch (e) {
-      log('❌ Error getting initial link: $e');
-    }
-
-    // Handle foreground/background links (app running or in background)
-    _linkSubscription = _appLinks.uriLinkStream.listen(
-      (uri) {
-        log('🔗 Foreground/background deep link: $uri');
-        _handleDeepLink(uri);
-      },
-      onError: (err) {
-        log('❌ Deep link error: $err');
-      },
+    // app_links delivers the launch URL as the first stream event. Fetching
+    // it separately pushes a duplicate route when the navigator is mounted.
+    _linkSubscription ??= _appLinks.uriLinkStream.listen(
+      _handleDeepLink,
+      onError: (Object error) => log('Deep link error: $error'),
     );
   }
 
@@ -165,8 +131,7 @@ class DeepLinkService {
 
   /// Validate surah and ayah numbers
   bool _isValidSurahAyah(int surah, int ayah) {
-    // Basic validation: Surah 1-114, Ayah must be positive
-    return surah >= 1 && surah <= 114 && ayah >= 1;
+    return ayah >= 1 && ayah <= getVerseCount(surah);
   }
 
   /// Navigate to verse screen
@@ -197,6 +162,7 @@ class DeepLinkService {
   void dispose() {
     _pending = null;
     _linkSubscription?.cancel();
+    _linkSubscription = null;
   }
 }
 
