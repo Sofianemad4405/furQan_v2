@@ -13,6 +13,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Supplies Android RemoteViews and the iOS widget snapshot.
+@pragma('vm:entry-point')
 class HomeWidgetService {
   /// Background task entry point for periodic widget updates
   @pragma('vm:entry-point')
@@ -251,17 +252,19 @@ class HomeWidgetService {
               prefs.getDouble('default_latitude'),
               prefs.getDouble('default_longitude'),
             );
-    final lines = pinned
-        ? [
-            prefs.getString('default_city') ?? '',
-            prefs.getString('default_country') ?? '',
-          ]
-        : prefs.getStringList('user_address') ?? const <String>[];
+    if (pinned) {
+      // The widget has room for one city. Search can return the country in a
+      // different language, so only use it if the city itself is unavailable.
+      final city = prefs.getString('default_city')?.trim() ?? '';
+      final country = prefs.getString('default_country')?.trim() ?? '';
+      return _translateCityName(city.isEmpty ? country : city, isArabic);
+    }
+    final lines = prefs.getStringList('user_address') ?? const <String>[];
     final address = lines
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty)
         .join(isArabic ? ' - ' : ', ');
-    if (pinned || address.isNotEmpty) {
+    if (address.isNotEmpty) {
       return _translateCityName(address, isArabic);
     }
     // A GPS fix can arrive before its address or without a network connection.

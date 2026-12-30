@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show PluginUtilities;
 
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,17 @@ import 'package:furqan/features/home_widget/services/prayer_widget_schedule.dart
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('native widget dispatcher can resolve the refill entry point', () {
+    final handle = PluginUtilities.getCallbackHandle(
+      HomeWidgetService.backgroundCallback,
+    );
+    expect(handle, isNotNull);
+    expect(
+      PluginUtilities.getCallbackFromHandle(handle!),
+      HomeWidgetService.backgroundCallback,
+    );
+  });
 
   test(
     'failed publication neither pins nor claims an existing widget updated',
@@ -72,7 +84,7 @@ void main() {
         'default_latitude': 30.04,
         'default_longitude': 31.24,
         'default_city': 'Cairo',
-        'default_country': '',
+        'default_country': 'مصر',
         'user_address': <String>['Riyadh', 'Saudi Arabia'],
       });
       final prefs = await SharedPreferences.getInstance();
@@ -247,6 +259,19 @@ void main() {
         );
       },
     );
+
+    test('Hijri dates advance across New Year and leap day', () {
+      for (final start in [DateTime(2026, 12, 30), DateTime(2028, 2, 28)]) {
+        final dates = [
+          for (var offset = 0; offset < 4; offset++)
+            PrayerWidgetSchedule.formatDualDate(
+              DateTime(start.year, start.month, start.day + offset),
+              isArabic: false,
+            ).hijri,
+        ];
+        expect(dates.toSet(), hasLength(4));
+      }
+    });
 
     test('formats Hijri and Gregorian dual dates in Arabic and English', () {
       final date = DateTime(2026, 12, 16);

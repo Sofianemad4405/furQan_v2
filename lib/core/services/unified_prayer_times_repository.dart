@@ -143,23 +143,14 @@ class UnifiedPrayerTimesRepository {
     );
   }
 
-  /// Convert Gregorian date to Hijri date using Umm al-Qura algorithm approximation
+  /// Convert a civil date to the approximate tabular Hijri calendar.
   static Map<String, int> gregorianToHijri(DateTime date) {
-    // Julian Day Number calculation
-    final y = date.year;
-    final m = date.month;
-    final d = date.day;
-
-    int jd;
-    if (m <= 2) {
-      jd = ((365.25 * (y - 1)) + (30.6001 * (m + 13)) + d + 1720995).floor();
-    } else {
-      jd = ((365.25 * y) + (30.6001 * (m + 1)) + d + 1720995).floor();
-    }
-
-    // Gregorian correction
-    final a = (y / 100).floor();
-    jd = jd + 2 - a + (a / 4).floor();
+    // The Unix epoch is Julian day 2440588. Count calendar days in UTC so
+    // daylight saving changes cannot shift the day or repeat a month boundary.
+    final midnight = DateTime.utc(date.year, date.month, date.day);
+    final jd =
+        2440588 +
+        midnight.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
 
     // Hijri calculation
     final l = jd - 1948440 + 10632;
