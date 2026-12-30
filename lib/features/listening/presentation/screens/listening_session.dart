@@ -394,8 +394,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   }
 
   Future<void> _checkIfDefault() async {
-    final defaultReciterId = prefs.listeningModeDefaultReciter;
     if (mounted && _selectedReciter != null && _selectedMoshaf != null) {
+      final defaultReciterId = prefs.listeningModeDefaultReciter;
       setState(() {
         _isDefaultReciter = _selectedReciter!.id == defaultReciterId;
       });
