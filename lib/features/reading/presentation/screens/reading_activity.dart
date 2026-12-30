@@ -238,7 +238,7 @@ extension _ReadingActivity on _ReadingSessionScreenState {
               label,
               style: TextStyle(
                 fontSize: labelFontSize,
-                color: isDark ? Colors.white38 : Colors.black38,
+                color: isDark ? Colors.white70 : FurqanColors.inkMuted,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

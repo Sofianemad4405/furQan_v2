@@ -212,7 +212,11 @@ class _StatsView extends StatelessWidget {
                             monthlyStats?.totalAyahsRead ?? 0,
                             context,
                           ),
-                          subtitle: 'stats_ayahs_read'.tr(),
+                          subtitle:
+                              (monthlyStats?.totalAyahsRead == 1
+                                      ? 'stats_one_ayah_read'
+                                      : 'stats_ayahs_read')
+                                  .tr(),
                           icon: Icons.menu_book_rounded,
                           gradientColors: const [
                             FurqanColors.emerald,
@@ -255,7 +259,11 @@ class _StatsView extends StatelessWidget {
                             monthlyStats?.surahsCompleted ?? 0,
                             context,
                           ),
-                          subtitle: 'stats_surahs_read'.tr(),
+                          subtitle:
+                              (monthlyStats?.surahsCompleted == 1
+                                      ? 'stats_one_surah_read'
+                                      : 'stats_surahs_read')
+                                  .tr(),
                           icon: Icons.check_circle_outline,
                           gradientColors: const [
                             Color(0xFF9333EA),
@@ -698,5 +706,4 @@ class _StatsView extends StatelessWidget {
       },
     );
   }
-
 }

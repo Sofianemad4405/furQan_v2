@@ -401,7 +401,10 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                               "$_sessionAyahs",
                                               context,
                                             ),
-                                            'reading_stat_ayahs'.tr(),
+                                            (_sessionAyahs == 1
+                                                    ? 'quran_ayah'
+                                                    : 'reading_stat_ayahs')
+                                                .tr(),
                                             isDark,
                                             responsive,
                                             isLandscape: isLandscape,
@@ -480,7 +483,10 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                             "$_sessionAyahs",
                                             context,
                                           ),
-                                          'reading_stat_ayahs'.tr(),
+                                          (_sessionAyahs == 1
+                                                  ? 'quran_ayah'
+                                                  : 'reading_stat_ayahs')
+                                              .tr(),
                                           isDark,
                                           responsive,
                                           isLandscape: isLandscape,
