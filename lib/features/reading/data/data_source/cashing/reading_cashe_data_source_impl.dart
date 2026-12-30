@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/features/reading/domain/repo/reading_cache_data_source.dart';
 
 class ReadingCacheDataSourceImpl implements ReadingCacheDataSource {
   final Directory cacheDir;

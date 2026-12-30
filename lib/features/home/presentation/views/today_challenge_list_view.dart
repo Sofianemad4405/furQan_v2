@@ -1,7 +1,8 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/constants/challenges.dart';
-import 'package:furqan/features/home/data/models/daily_challenge_view.dart';
+import 'package:furqan/features/home/domain/entities/daily_challenge_view.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 
@@ -72,10 +73,10 @@ class TodayChallengesList extends StatelessWidget {
       onTap: onNavigateToChallenges,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(FurqanSpace.md),
         decoration: BoxDecoration(
           color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.05)
@@ -89,7 +90,7 @@ class TodayChallengesList extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 gradient: _getChallengeGradient(challenge.meta.id),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
               ),
               child: Center(
                 child: Icon(
@@ -99,7 +100,7 @@ class TodayChallengesList extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: FurqanSpace.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,12 +122,12 @@ class TodayChallengesList extends StatelessWidget {
                                     : null,
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: FurqanSpace.xxs),
                             Text(
                               challenge.meta.localizedDescription(isArabic),
                               style: TextStyle(
                                 fontWeight: FontWeight.normal,
-                                fontSize: 11,
+                                fontSize: FurqanType.minimum,
                                 color: isDark
                                     ? Colors.grey[400]
                                     : Colors.grey[600],
@@ -143,13 +144,13 @@ class TodayChallengesList extends StatelessWidget {
                           padding: EdgeInsets.only(left: 8.0),
                           child: Icon(
                             Icons.check_circle,
-                            color: Color(0xFF10B981),
+                            color: FurqanColors.emeraldBright,
                             size: 16,
                           ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: FurqanSpace.sm),
                   // Progress Bar
                   Row(
                     children: [
@@ -173,7 +174,7 @@ class TodayChallengesList extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: FurqanSpace.sm),
                       Text(
                         "${localizeNumber(challenge.progress.progress, context)}/${localizeNumber(challenge.meta.target, context)}",
                         style: TextStyle(

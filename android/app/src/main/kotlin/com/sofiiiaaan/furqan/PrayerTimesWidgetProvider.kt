@@ -7,55 +7,33 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.os.Handler
-import android.os.Looper
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.os.SystemClock
 import android.util.Log
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetProvider
-import java.io.File
+import org.json.JSONException
 
-/**
- * Native Android home-screen widget for prayer times.
- *
- * Architecture:
- * 1. Flutter renders a static PNG background image (via home_widget package).
- * 2. This provider loads that image and overlays a native [Chronometer] for
- * ```
- *     the live countdown so it ticks smoothly without Flutter involvement.
- * ```
- * Countdown-never-negative strategy:
- * - The Chronometer is configured with `countDown = true`.
- * - An exact alarm fires at `targetTimestamp` to immediately hide
- * ```
- *    the Chronometer and request Flutter to recalculate the next prayer.
- * ```
- * - A safety alarm fires 1 second *before* the target to proactively
- * ```
- *    hide the Chronometer (covers cases where the exact alarm is delayed
- *    by Doze or battery optimisation).
- * ```
- * - Every call to [renderWidget] re-checks `remaining` and hides the
- * ```
- *    Chronometer if it's ≤ 0 — even if alarms were missed or delayed.
- * ```
- */
+/** The alarm selects the name, highlight and countdown for the same upcoming prayer. */
 class PrayerTimesWidgetProvider : HomeWidgetProvider() {
 
     companion object {
         private const val TAG = "PrayerTimesWidget"
-        // Alarm request codes — must not collide with each other
         private const val ALARM_RC_AT_PRAYER = 9876
+        // Cancel the old pre-prayer alarm on upgrade. Two idle alarms a second
+        // apart can cause Android to defer the actual transition.
         private const val ALARM_RC_SAFETY = 9877
-        // Extra to distinguish alarm types
         private const val EXTRA_ALARM_TYPE = "alarm_type"
         private const val ALARM_TYPE_PRAYER = "prayer_reached"
-        private const val ALARM_TYPE_SAFETY = "safety_hide"
-        private const val KEY_NEXT_TIMESTAMP = "next_prayer_timestamp"
-        private const val KEY_SCHEDULE_TIMESTAMPS = "prayer_schedule_timestamps"
-        private const val MIN_CHRONO_LEAD_MS = 2000L
+        private val icons = intArrayOf(
+            R.id.prayer_icon_0, R.id.prayer_icon_1, R.id.prayer_icon_2,
+            R.id.prayer_icon_3, R.id.prayer_icon_4,
+        )
+        private val cells = intArrayOf(
+            R.id.prayer_0, R.id.prayer_1, R.id.prayer_2, R.id.prayer_3, R.id.prayer_4,
+        )
     }
 
     // ─── lifecycle callbacks ─────────────────────────────────
@@ -67,21 +45,15 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
             widgetData: SharedPreferences,
     ) {
         Log.d(TAG, "onUpdate called for ${appWidgetIds.size} widget(s)")
-        // Render immediately (no delay) — the image is pre-rendered by Flutter
-        // before it triggers the native update.
+        if (appWidgetIds.isEmpty()) return
         refreshAllWidgets(context, appWidgetManager, appWidgetIds, widgetData)
-    }
-
-    override fun onEnabled(context: Context) {
-        super.onEnabled(context)
-        Log.d(TAG, "First widget placed — requesting Flutter render")
-        triggerFlutterUpdate(context)
     }
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        cancelAllAlarms(context)
-        Log.d(TAG, "Last widget removed — alarms cancelled")
+        cancelAlarm(context, ALARM_RC_AT_PRAYER)
+        cancelAlarm(context, ALARM_RC_SAFETY)
+        Log.d(TAG, "Last widget removed, alarms cancelled")
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -100,188 +72,117 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
 
         val widgetData = es.antonborri.home_widget.HomeWidgetPlugin.getData(context)
 
-        when (alarmType) {
-            ALARM_TYPE_SAFETY -> {
-                // Pre-emptive hide right before transition so countdown never goes negative.
-                renderWidgets(context, appWidgetManager, ids, widgetData, forceHideChrono = true)
-            }
-            ALARM_TYPE_PRAYER -> {
-                // Advance immediately to the next prayer from cached timestamps so the
-                // countdown never disappears even if the Flutter background isolate is slow.
-                refreshAllWidgets(context, appWidgetManager, ids, widgetData, triggerFlutter = true)
-            }
+        if (alarmType == ALARM_TYPE_PRAYER) {
+            refreshAllWidgets(context, appWidgetManager, ids, widgetData)
         }
     }
 
-    // ─── core logic ──────────────────────────────────────────
-
-    /**
-     * Resolves the next future prayer timestamp from [KEY_NEXT_TIMESTAMP] or,
-     * if that timestamp has passed, from the cached multi-day list in
-     * [KEY_SCHEDULE_TIMESTAMPS]. Persists any rolled-forward timestamp back to
-     * SharedPreferences so subsequent renders stay in sync.
-     */
-    private fun resolveNextTargetTimestamp(widgetData: SharedPreferences, now: Long): Long {
-        val current = widgetData.getLong(KEY_NEXT_TIMESTAMP, 0L)
-        if (current > now + MIN_CHRONO_LEAD_MS) {
-            return current
-        }
-
-        val rawList = widgetData.getString(KEY_SCHEDULE_TIMESTAMPS, null)
-        if (!rawList.isNullOrBlank()) {
-            val next = rawList
-                .split(',')
-                .mapNotNull { it.trim().toLongOrNull() }
-                .firstOrNull { it > now + MIN_CHRONO_LEAD_MS }
-            if (next != null) {
-                widgetData.edit().putLong(KEY_NEXT_TIMESTAMP, next).apply()
-                Log.d(TAG, "Rolled widget countdown forward natively to ${java.util.Date(next)}")
-                return next
-            }
-        }
-
-        return current
-    }
-
-    /** Full refresh: advance target natively if needed, render widgets, and schedule next alarms. */
     private fun refreshAllWidgets(
             context: Context,
             appWidgetManager: AppWidgetManager,
             appWidgetIds: IntArray,
             widgetData: SharedPreferences,
-            triggerFlutter: Boolean = false,
     ) {
+        cancelAlarm(context, ALARM_RC_SAFETY)
         val now = System.currentTimeMillis()
-        val previousTs = widgetData.getLong(KEY_NEXT_TIMESTAMP, 0L)
-        val resolvedTs = resolveNextTargetTimestamp(widgetData, now)
-        val rolledForward = resolvedTs > previousTs
-
-        renderWidgets(context, appWidgetManager, appWidgetIds, widgetData, resolvedTargetTs = resolvedTs)
-
-        if (resolvedTs > now + MIN_CHRONO_LEAD_MS) {
-            scheduleAlarms(context, resolvedTs)
+        val raw = widgetData.getString("prayer_widget_schedule", null)
+        val selection = try {
+            selectPrayer(raw, now)
+        } catch (error: JSONException) {
+            Log.w(TAG, "Invalid widget schedule", error)
+            null
         }
-
-        if (triggerFlutter || rolledForward || resolvedTs <= now + MIN_CHRONO_LEAD_MS) {
-            triggerFlutterUpdate(context)
-        }
-    }
-
-    /** Build RemoteViews for every widget ID and push to the launcher. */
-    private fun renderWidgets(
-            context: Context,
-            appWidgetManager: AppWidgetManager,
-            appWidgetIds: IntArray,
-            widgetData: SharedPreferences,
-            resolvedTargetTs: Long? = null,
-            forceHideChrono: Boolean = false,
-    ) {
-        for (id in appWidgetIds) {
-            val views = RemoteViews(context.packageName, R.layout.prayer_times_widget)
-
-            // ── load Flutter-rendered snapshot PNG ──
-            val imagePath = widgetData.getString("prayer_widget_background", null)
-            if (imagePath != null) {
-                val bitmap = BitmapFactory.decodeFile(imagePath)
-                if (bitmap != null) {
-                    views.setImageViewBitmap(R.id.widget_background_image, bitmap)
-                }
-            }
-
-            // ── countdown chronometer ──
-            val now = System.currentTimeMillis()
-            val targetTs = resolvedTargetTs ?: resolveNextTargetTimestamp(widgetData, now)
-            val remaining = targetTs - now
-
-            // Only show the Chronometer if we have > 2 s of remaining time.
-            if (!forceHideChrono && targetTs > 0L && remaining > MIN_CHRONO_LEAD_MS) {
-                val baseTime = SystemClock.elapsedRealtime() + remaining
-
-                views.setChronometer(R.id.prayer_widget_chronometer, baseTime, "%s", true)
-                views.setViewVisibility(R.id.prayer_widget_chronometer, android.view.View.VISIBLE)
-            } else {
-                // Stop + hide chronometer — avoids stale negative ticking on some launchers.
-                views.setChronometer(
-                        R.id.prayer_widget_chronometer,
-                        SystemClock.elapsedRealtime(),
-                        "%s",
-                        false
-                )
-                views.setViewVisibility(R.id.prayer_widget_chronometer, android.view.View.GONE)
-            }
-
-            // ── tap to launch app ──
-            val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-            if (launchIntent != null) {
-                val pi =
-                        PendingIntent.getActivity(
-                                context,
-                                200,
-                                launchIntent,
-                                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                        )
-                views.setOnClickPendingIntent(R.id.prayer_widget_root, pi)
-            }
-
-            appWidgetManager.updateAppWidget(id, views)
-        }
-    }
-
-    // ─── alarm scheduling ────────────────────────────────────
-
-    /**
-     * Schedules two alarms:
-     * 1. A "safety" alarm 1 s before the prayer time — hides the Chronometer
-     * ```
-     *     proactively so even if the main alarm is slightly delayed, the user
-     *     never sees a negative value.
-     * ```
-     * 2. The main alarm exactly at the prayer time — triggers Flutter to
-     * ```
-     *     recalculate the next prayer and re-render the widget.
-     * ```
-     */
-    private fun scheduleAlarms(context: Context, targetTs: Long) {
-        if (targetTs <= 0L) {
-            Log.w(TAG, "No valid target timestamp — skipping alarms")
+        if (selection == null || selection.refill) triggerFlutterUpdate(context)
+        if (selection == null) {
+            // A delayed refill must not leave a negative countdown on the launcher.
+            val expired = RemoteViews(context.packageName, R.layout.prayer_times_widget)
+            expired.setChronometer(R.id.prayer_widget_chronometer, 0L, null, false)
+            expired.setViewVisibility(R.id.prayer_widget_chronometer, android.view.View.GONE)
+            expired.setTextViewText(R.id.next_prayer, "")
+            appWidgetManager.partiallyUpdateAppWidget(appWidgetIds, expired)
             return
         }
+        val (today, upcoming) = selection
+        val target = upcoming.getLong("timestamp")
+        val name = upcoming.getString("name")
+        val arabic = today.getBoolean("arabic")
+        // Follow the app language even when the launcher uses another locale.
+        val layout = if (arabic) R.layout.prayer_times_widget_ar else R.layout.prayer_times_widget
+        val views = RemoteViews(context.packageName, layout)
+        val gold = context.getColor(R.color.widget_gold)
+        val muted = context.getColor(R.color.widget_muted)
+        val white = context.getColor(R.color.widget_white)
+        views.setTextViewText(R.id.widget_date, today.getString("date"))
+        views.setTextViewText(R.id.widget_city, today.getString("city"))
+        views.setTextViewText(R.id.remaining_label, if (arabic) "المتبقي" else "Remaining")
+        views.setTextViewText(R.id.next_prayer_label, if (arabic) "الصلاة القادمة" else "Next Prayer")
+        val headline = SpannableStringBuilder(name)
+        headline.setSpan(ForegroundColorSpan(gold), 0, name.length, 0)
+        headline.append("  ").append(upcoming.getString("time"))
+        views.setTextViewText(R.id.next_prayer, headline)
 
-        val now = System.currentTimeMillis()
-        if (targetTs <= now) {
-            Log.w(TAG, "Target already in the past — skipping alarms")
-            return
+        val prayers = today.getJSONArray("prayers")
+        cells.forEachIndexed { index, id ->
+            val prayer = prayers.getJSONObject(index)
+            val prayerName = prayer.getString("name")
+            val active = target == prayer.getLong("timestamp")
+            val text = SpannableStringBuilder(prayerName).append('\n').append(prayer.getString("time"))
+            val start = prayerName.length + 1
+            text.setSpan(RelativeSizeSpan(1.25f), start, text.length, 0)
+            text.setSpan(ForegroundColorSpan(if (active) gold else white), start, text.length, 0)
+            views.setTextViewText(id, text)
+            views.setTextColor(id, if (active) gold else muted)
+            views.setInt(icons[index], "setColorFilter", if (active) gold else muted)
+            views.setInt(
+                icons[index], "setBackgroundResource",
+                if (active) R.drawable.widget_rule_active else R.drawable.widget_rule_inactive,
+            )
         }
 
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val base = SystemClock.elapsedRealtime() + (target - now)
+        views.setChronometer(R.id.prayer_widget_chronometer, base, "%s", true)
 
-        // ── safety alarm (1 s before prayer) ──
-        val safetyTime = (targetTs - 1000L).coerceAtLeast(now + 500L)
-        val safetyIntent = buildAlarmIntent(context, ALARM_RC_SAFETY, ALARM_TYPE_SAFETY)
-        scheduleExact(alarmManager, safetyTime, safetyIntent)
-        Log.d(TAG, "Safety alarm scheduled at ${java.util.Date(safetyTime)}")
+        views.setViewVisibility(R.id.prayer_widget_chronometer, android.view.View.VISIBLE)
 
-        // ── main alarm (at prayer time) ──
-        val mainIntent = buildAlarmIntent(context, ALARM_RC_AT_PRAYER, ALARM_TYPE_PRAYER)
-        scheduleExact(alarmManager, targetTs, mainIntent)
-        Log.d(
-                TAG,
-                "Main alarm scheduled at ${java.util.Date(targetTs)} (in ${(targetTs - now) / 1000}s)"
+        // ── tap to launch app ──
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        if (launchIntent != null) {
+            val pi =
+                    PendingIntent.getActivity(
+                            context,
+                            200,
+                            launchIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
+            views.setOnClickPendingIntent(R.id.prayer_widget_root, pi)
+        }
+
+        appWidgetManager.updateAppWidget(appWidgetIds, views)
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val alarm = PendingIntent.getBroadcast(
+            context,
+            ALARM_RC_AT_PRAYER,
+            alarmIntent(context).putExtra(EXTRA_ALARM_TYPE, ALARM_TYPE_PRAYER),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        scheduleExact(manager, selection.nextUpdateAt, alarm)
     }
 
-    private fun buildAlarmIntent(context: Context, requestCode: Int, type: String): PendingIntent {
-        val intent =
-                Intent(context, PrayerTimesWidgetProvider::class.java).apply {
-                    action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                    putExtra(EXTRA_ALARM_TYPE, type)
-                }
-        return PendingIntent.getBroadcast(
-                context,
-                requestCode,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+    private fun alarmIntent(context: Context) =
+        Intent(context, PrayerTimesWidgetProvider::class.java).apply {
+            action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+        }
+
+    private fun cancelAlarm(context: Context, requestCode: Int) {
+        val alarm = PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            alarmIntent(context),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        manager.cancel(alarm)
+        alarm.cancel()
     }
 
     private fun scheduleExact(
@@ -297,27 +198,9 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
             }
         } catch (e: SecurityException) {
             Log.w(TAG, "Exact alarm denied, using inexact: $e")
-            alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
         }
     }
-
-    private fun cancelAllAlarms(context: Context) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        listOf(ALARM_RC_AT_PRAYER, ALARM_RC_SAFETY).forEach { rc ->
-            val pi =
-                    PendingIntent.getBroadcast(
-                            context,
-                            rc,
-                            Intent(context, PrayerTimesWidgetProvider::class.java).apply {
-                                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                            },
-                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-            alarmManager.cancel(pi)
-        }
-    }
-
-    // ─── helpers ─────────────────────────────────────────────
 
     private fun triggerFlutterUpdate(context: Context) {
         try {

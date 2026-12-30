@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_surah.dart';
 
@@ -23,7 +24,7 @@ class MushafSurahHeader extends StatelessWidget {
         surahText,
         style: TextStyle(
           fontFamily: 'UthmanicHafs1',
-          fontSize: 20,
+          fontSize: FurqanType.stat,
           fontWeight: FontWeight.w600,
           color: isDark ? Colors.white70 : Colors.black87,
           letterSpacing: 1.2,
@@ -54,7 +55,7 @@ class MushafBasmala extends StatelessWidget {
           fontFamily: 'UthmanicHafs1',
           fontSize: fontSize,
           color: isDark
-              ? const Color(0xFFD4AF37)
+              ? FurqanColors.gold
               : const Color(0xFF1A4D2E),
           fontWeight: FontWeight.w600,
           height: 1.6,

@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/app/furqan.dart';
+import 'package:furqan/core/quran/surah_catalog.dart' show getVerseCount;
 import 'package:furqan/features/reading/presentation/screens/mode_selection.dart';
 import 'package:furqan/app/root_page.dart';
 
@@ -24,51 +25,36 @@ class DeepLinkService {
 
   /// Initialize deep link handling for cold start and foreground links
   void init() {
-    _initDeepLinks();
-  }
-
-  Future<void> _initDeepLinks() async {
-    try {
-      // Check for cold start link (app opened from closed state)
-      // getInitialLink() or getInitialLinkString() may vary by app_links version
-      try {
-        final initialLink = await _appLinks.getInitialLinkString();
-        if (initialLink != null) {
-          final uri = Uri.parse(initialLink);
-          log('🔗 Cold start deep link: $uri');
-          _handleDeepLink(uri);
-        }
-      } catch (e) {
-        // If getInitialLinkString doesn't exist, try getInitialLink
-        try {
-          final initialUri = await _appLinks.getInitialLink();
-          if (initialUri != null) {
-            log('🔗 Cold start deep link: $initialUri');
-            _handleDeepLink(initialUri);
-          }
-        } catch (_) {
-          // Method doesn't exist in this version, skip initial link check
-          log('⚠️ Initial link check not supported in this app_links version');
-        }
-      }
-    } catch (e) {
-      log('❌ Error getting initial link: $e');
-    }
-
-    // Handle foreground/background links (app running or in background)
-    _linkSubscription = _appLinks.uriLinkStream.listen(
-      (uri) {
-        log('🔗 Foreground/background deep link: $uri');
-        _handleDeepLink(uri);
-      },
-      onError: (err) {
-        log('❌ Deep link error: $err');
-      },
+    // app_links delivers the launch URL as the first stream event. Fetching
+    // it separately pushes a duplicate route when the navigator is mounted.
+    _linkSubscription ??= _appLinks.uriLinkStream.listen(
+      _handleDeepLink,
+      onError: (Object error) => log('Deep link error: $error'),
     );
   }
 
-  /// Parse and route deep links
+  ({GlobalKey<NavigatorState> target, Uri uri})? _pending;
+
   void _handleDeepLink(Uri uri) {
+    final target = appNavigatorKey;
+    if (target.currentState == null) {
+      // The old stack is gone, but localization can delay the replacement.
+      _pending = (target: target, uri: uri);
+      return;
+    }
+    _pending = null;
+    _routeLink(uri);
+  }
+
+  /// Drain only the latest link for this session once its navigator mounts.
+  void navigatorReady() {
+    final pending = _pending;
+    if (pending == null || appNavigatorKey.currentState == null) return;
+    _pending = null;
+    if (pending.target == appNavigatorKey) _routeLink(pending.uri);
+  }
+
+  void _routeLink(Uri uri) {
     try {
       // Support multiple formats:
       // 1. https://alfurrqan.me/ayah/2/255 (App Links)
@@ -145,8 +131,7 @@ class DeepLinkService {
 
   /// Validate surah and ayah numbers
   bool _isValidSurahAyah(int surah, int ayah) {
-    // Basic validation: Surah 1-114, Ayah must be positive
-    return surah >= 1 && surah <= 114 && ayah >= 1;
+    return ayah >= 1 && ayah <= getVerseCount(surah);
   }
 
   /// Navigate to verse screen
@@ -175,7 +160,9 @@ class DeepLinkService {
 
   /// Dispose resources
   void dispose() {
+    _pending = null;
     _linkSubscription?.cancel();
+    _linkSubscription = null;
   }
 }
 

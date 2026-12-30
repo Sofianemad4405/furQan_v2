@@ -54,7 +54,7 @@ class LocationPermissionHandler {
       await setPermissionGranted(true);
       try {
         final position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
         ).timeout(const Duration(seconds: 10));
         return position;
       } catch (e) {
@@ -63,6 +63,7 @@ class LocationPermissionHandler {
       }
     }
 
+    if (!context.mounted) return null;
     // If permanently denied, show settings dialog
     if (currentPermission == LocationPermission.deniedForever) {
       final openSettings = await _showSettingsDialog(context, isArabic);
@@ -95,7 +96,7 @@ class LocationPermissionHandler {
     if (granted) {
       try {
         final position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
         ).timeout(const Duration(seconds: 10));
         log(
           '📍 Location fetched after permission grant: ${position.latitude}, ${position.longitude}',

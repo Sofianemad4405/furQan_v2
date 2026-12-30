@@ -1,3 +1,4 @@
+import 'package:furqan/features/listening/domain/reciter_catalog.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -5,13 +6,14 @@ import 'package:furqan/features/listening/data/models/reciter_model.dart';
 import 'package:furqan/features/listening/domain/entities/reciter.dart';
 
 /// Data source for loading reciters from JSON assets
-class RecitersDataSource {
+class RecitersDataSource implements ReciterCatalog {
   static const String _enPath = 'assets/quran/reciters_en.json';
   static const String _arPath = 'assets/quran/reciters_ar.json';
 
   List<ReciterModel>? _cachedReciters;
 
   /// Load all reciters combining English and Arabic data
+  @override
   Future<List<Reciter>> loadReciters() async {
     if (_cachedReciters != null) {
       return _cachedReciters!;
@@ -58,6 +60,7 @@ class RecitersDataSource {
   }
 
   /// Get a specific reciter by ID
+  @override
   Future<Reciter?> getReciterById(int id) async {
     final reciters = await loadReciters();
     try {

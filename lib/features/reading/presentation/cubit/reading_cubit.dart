@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/reading/data/enums/enums.dart';
-import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
+import 'package:furqan/features/reading/domain/reading_status.dart';
+import 'package:furqan/features/reading/domain/reciter_downloads.dart';
 import 'package:furqan/features/reading/domain/entities/surah.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_surah_use_case.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_verse_audio_usecase.dart';
@@ -11,6 +11,7 @@ import '../../domain/entities/verse_audio.dart';
 import 'reading_state.dart';
 
 class ReadingCubit extends Cubit<ReadingState> {
+  int _loadRevision = 0;
   final GetSurahUseCase getSurahUseCase;
   final GetVerseAudioUseCase getVerseAudioUseCase;
   final ToggleVerseLikeUseCase toggleVerseLikeUseCase;
@@ -22,45 +23,32 @@ class ReadingCubit extends Cubit<ReadingState> {
   }) : super(const ReadingState(status: ReadingStatus.initial));
 
   /// تحميل السورة
-  Future<void> loadSurah(String surahIndex) async {
-    dev.log('🔵 loadSurah called for surah: $surahIndex');
-    dev.log(
-      '🔵 Current state BEFORE: index=${state.currentVerseIndex}, surah=${state.surah?.index}',
-    );
-
-    // 🔴 Clear old surah when loading new one to prevent showing stale data
+  Future<void> loadSurah(String surahIndex, {int? initialAyahNumber}) async {
+    if (isClosed) return;
+    final revision = ++_loadRevision;
     emit(
       state.copyWith(
         status: ReadingStatus.loading,
         currentVerseIndex: 0,
-        errorMessage: null,
-        clearSurah: true, // Clear old surah!
+        clearSurah: true,
       ),
-    );
-
-    dev.log(
-      '🔵 State AFTER reset: index=${state.currentVerseIndex}, surah=${state.surah}',
     );
 
     try {
       final surah = await getSurahUseCase(surahIndex);
-      dev.log(
-        '🔵 Surah loaded: ${surah.index}, verses: ${surah.verses.length}',
-      );
-
+      if (isClosed || revision != _loadRevision) return;
       emit(
-        ReadingState(
+        state.copyWith(
           status: ReadingStatus.loaded,
           surah: surah,
-          currentVerseIndex: 0,
-          errorMessage: null,
+          currentVerseIndex: ((initialAyahNumber ?? 1) - 1).clamp(
+            0,
+            surah.verses.length - 1,
+          ),
         ),
       );
-
-      dev.log(
-        '🔵 State AFTER emit: index=${state.currentVerseIndex}, surah=${state.surah?.index}',
-      );
     } catch (e) {
+      if (isClosed || revision != _loadRevision) return;
       dev.log('🔴 Error loading surah: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||
@@ -176,6 +164,6 @@ class ReadingCubit extends Cubit<ReadingState> {
 
   /// Get all available reciters
   List<LocalReciterInfo> getAvailableReciters() {
-    return RecitationLocalDataSource.availableReciters;
+    return ReciterDownloads.availableReciters;
   }
 }

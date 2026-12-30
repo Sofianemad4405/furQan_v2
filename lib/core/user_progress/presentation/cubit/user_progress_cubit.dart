@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
-import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/user_progress/domain/user_progress_repo.dart';
 import 'user_progress_state.dart';
 
 class UserProgressCubit extends Cubit<UserProgressState> {
@@ -27,9 +27,11 @@ class UserProgressCubit extends Cubit<UserProgressState> {
 
   /// Initial load
   Future<void> load() async {
+    if (isClosed) return;
     emit(state.copyWith(isLoading: true));
     try {
       final progress = await _repo.getUserProgress();
+      if (isClosed) return;
       emit(state.copyWith(progress: progress, isLoading: false));
 
       // Log user progress on load
@@ -49,6 +51,7 @@ class UserProgressCubit extends Cubit<UserProgressState> {
       );
       log('📊 ═══════════════════════════════════════════════════════');
     } catch (e) {
+      if (isClosed) return;
       log('🔴 Error loading user progress: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||

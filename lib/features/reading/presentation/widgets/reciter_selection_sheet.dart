@@ -1,15 +1,16 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
+import 'package:furqan/features/reading/domain/reciter_downloads.dart';
 
 /// Shows a bottom sheet for reciter selection with download status indicators.
 /// Returns the selected [LocalReciterInfo] or null if dismissed.
 Future<LocalReciterInfo?> showReciterSelectionSheet(
   BuildContext context,
 ) async {
-  final recitationDataSource = sl<RecitationLocalDataSource>();
+  late final recitationDataSource = context.read<ReciterDownloads>();
   final isArabic = context.locale.languageCode == 'ar';
   final isDark = Theme.of(context).brightness == Brightness.dark;
   final savedId = await recitationDataSource.getSavedReciterId();
@@ -37,7 +38,7 @@ Future<LocalReciterInfo?> showReciterSelectionSheet(
 /// - Otherwise shows the selection sheet.
 /// Returns null if user dismisses without selecting.
 Future<LocalReciterInfo?> getOrSelectReciter(BuildContext context) async {
-  final recitationDataSource = sl<RecitationLocalDataSource>();
+  late final recitationDataSource = context.read<ReciterDownloads>();
   final savedId = await recitationDataSource.getSavedReciterId();
 
   if (savedId != null) {
@@ -50,7 +51,7 @@ Future<LocalReciterInfo?> getOrSelectReciter(BuildContext context) async {
 }
 
 class _ReciterSelectionContent extends StatefulWidget {
-  final RecitationLocalDataSource recitationDataSource;
+  final ReciterDownloads recitationDataSource;
   final bool isArabic;
   final bool isDark;
   final String? savedReciterId;
@@ -87,7 +88,7 @@ class _ReciterSelectionContentState extends State<_ReciterSelectionContent> {
 
   Future<void> _loadDownloadStatus() async {
     final status = <String, bool>{};
-    for (final reciter in RecitationLocalDataSource.availableReciters) {
+    for (final reciter in ReciterDownloads.availableReciters) {
       status[reciter.id] = await widget.recitationDataSource
           .isReciterDownloaded(reciter.id);
     }
@@ -142,7 +143,7 @@ class _ReciterSelectionContentState extends State<_ReciterSelectionContent> {
 
   @override
   Widget build(BuildContext context) {
-    const reciters = RecitationLocalDataSource.availableReciters;
+    const reciters = ReciterDownloads.availableReciters;
 
     return SafeArea(
       child: Column(
@@ -158,7 +159,7 @@ class _ReciterSelectionContentState extends State<_ReciterSelectionContent> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(FurqanSpace.lg),
             child: Text(
               widget.isArabic ? 'اختر القارئ' : 'Select Reciter',
               style: TextStyle(
@@ -186,23 +187,23 @@ class _ReciterSelectionContentState extends State<_ReciterSelectionContent> {
                   ),
                   decoration: BoxDecoration(
                     color: isSaved
-                        ? const Color(0xFF059669).withValues(alpha: 0.08)
+                        ? FurqanColors.emerald.withValues(alpha: 0.08)
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(FurqanRadius.lg),
                     border: Border.all(
                       color: isSaved
-                          ? const Color(0xFF059669)
+                          ? FurqanColors.emerald
                           : Colors.transparent,
                       width: 1.4,
                     ),
                   ),
                   child: ListTile(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(FurqanRadius.lg),
                     ),
                     leading: CircleAvatar(
                       backgroundColor: isSaved
-                          ? const Color(0xFF059669)
+                          ? FurqanColors.emerald
                           : (widget.isDark
                                 ? const Color(0xFF374151)
                                 : const Color(0xFFE5E7EB)),
@@ -240,14 +241,14 @@ class _ReciterSelectionContentState extends State<_ReciterSelectionContent> {
                                   ),
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
-                                        Color(0xFF059669),
+                                        FurqanColors.emerald,
                                       ),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: FurqanSpace.xxs),
                                 Text(
                                   '${((progress ?? 0) * 100).toInt()}%',
                                   style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: FurqanType.minimum,
                                     color: widget.isDark
                                         ? Colors.white54
                                         : Colors.black45,
@@ -259,7 +260,7 @@ class _ReciterSelectionContentState extends State<_ReciterSelectionContent> {
                         : isDownloaded
                         ? const Icon(
                             Icons.check_circle,
-                            color: Color(0xFF059669),
+                            color: FurqanColors.emerald,
                             size: 20,
                           )
                         : Icon(

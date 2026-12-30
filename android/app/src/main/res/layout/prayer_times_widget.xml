@@ -1,58 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-  Layout for the Prayer Times home-screen widget.
-
-  Strategy
-  ────────
-  • Flutter renders PrayerTimesWidgetSnapshot to a PNG via home_widget's
-    renderFlutterWidget().  The resulting file path is stored in
-    SharedPreferences under the key "prayer_widget_background".
-  • This layout loads that PNG into the full-size ImageView.
-  • A native Chronometer is overlaid in the top-right area (matching the
-    "next prayer time" slot in the Flutter snapshot) so the countdown
-    ticks live without requiring Flutter to be running.
--->
-<RelativeLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/prayer_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipChildren="false"
-    android:clipToPadding="false">
-
-    <!-- Rendered Flutter snapshot fills the entire widget -->
-    <ImageView
-        android:id="@+id/widget_background_image"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="fitXY"
-        android:background="@drawable/widget_bg" />
-
-    <!--
-      Live countdown chronometer – positioned over the "next prayer time"
-      text in the Flutter snapshot (top-right quadrant, ~45 dp from top).
-      A translucent pill background makes it readable even when the image
-      hasn't loaded yet.
-    -->
-<Chronometer
-    android:id="@+id/prayer_widget_chronometer"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-
-    android:layout_alignParentTop="true"
-    android:layout_alignParentEnd="true"
-
-    android:layout_marginTop="70dp"
-    android:layout_marginEnd="12dp"
-
-    android:textColor="@android:color/white"
-    android:textSize="20sp"
-    android:textStyle="bold"
-
-    android:gravity="start|center_vertical"
-    android:textAlignment="viewStart"
-
-    android:countDown="true"
-    android:visibility="gone"/>
-
-</RelativeLayout>
+    android:layoutDirection="ltr">
+    <include layout="@layout/prayer_widget_content" />
+</FrameLayout>

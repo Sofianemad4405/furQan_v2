@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:just_audio/just_audio.dart';
 
 /// Singleton class to manage all audio players in the app.
@@ -33,54 +35,22 @@ class GlobalAudioManager {
     _stopCallbacks.remove(id);
   }
 
-  /// Stop all audio players except the one with the given ID
-  /// This is FIRE-AND-FORGET - does not block the calling thread
-  void stopAllExcept(String exceptId) {
-    // Stop all registered AudioPlayers except the one with exceptId
-    // Use Future.microtask to avoid blocking
-    Future.microtask(() async {
-      for (final entry in _players.entries) {
-        if (entry.key != exceptId) {
-          try {
-            await entry.value.stop();
-          } catch (e) {
-            // Ignore errors when stopping
-          }
-        }
-      }
+  void stopAllExcept(String exceptId) => _stopPlayers(exceptId);
 
-      // Call all stop callbacks except the one with exceptId
-      for (final entry in _stopCallbacks.entries) {
-        if (entry.key != exceptId) {
-          try {
-            await entry.value();
-          } catch (e) {
-            // Ignore errors when stopping
-          }
-        }
-      }
-    });
-  }
+  void stopAll() => _stopPlayers(null);
 
-  /// Stop all audio players - FIRE-AND-FORGET
-  void stopAll() {
-    Future.microtask(() async {
-      for (final player in _players.values) {
-        try {
-          await player.stop();
-        } catch (e) {
-          // Ignore errors when stopping
-        }
-      }
-
-      for (final callback in _stopCallbacks.values) {
-        try {
-          await callback();
-        } catch (e) {
-          // Ignore errors when stopping
-        }
-      }
-    });
+  void _stopPlayers(String? exceptId) {
+    // Snapshot before invoking callbacks. A player can unregister itself
+    // synchronously, and a slow stop must not delay unrelated players.
+    final stops = [
+      for (final entry in _players.entries)
+        if (entry.key != exceptId) entry.value.stop,
+      for (final entry in _stopCallbacks.entries)
+        if (entry.key != exceptId) entry.value,
+    ];
+    for (final stop in stops) {
+      unawaited(Future.sync(stop).catchError((Object _) {}));
+    }
   }
 
   /// Check if any audio is currently playing

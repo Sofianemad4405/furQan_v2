@@ -32,7 +32,12 @@ class DailyPrayerScheduleInput {
   ];
 }
 
-enum PrayerAlertKind { beforeFiveMin, atTimeAdhan, afterTenMinAdhkar, fajrAlarm }
+enum PrayerAlertKind {
+  beforeFiveMin,
+  atTimeAdhan,
+  afterTenMinAdhkar,
+  fajrAlarm,
+}
 
 class PlannedPrayerAlert {
   final int id;
@@ -103,7 +108,7 @@ class PrayerNotificationPlanner {
 
   /// Parses `"HH:mm"` or `"HH:mm (EET)"` into a [DateTime] on [date].
   static DateTime? parsePrayerTime(DateTime date, String timeString) {
-    final clean = timeString.trim().split(' ').first;
+    final clean = timeString.trim().split(' ').first.split('(').first;
     final parts = clean.split(':');
     if (parts.length < 2) return null;
     final hour = int.tryParse(parts[0]);
@@ -279,12 +284,14 @@ class PrayerNotificationPlanner {
     DailyPrayerScheduleInput day, {
     required bool isArabic,
   }) {
-    final segments = day.prayers.map((entry) {
-      final (key, timeStr) = entry;
-      final name = localizedPrayerName(key, isArabic);
-      final formatted = _formatDisplayTime(timeStr, isArabic);
-      return '$name $formatted';
-    }).join(' • ');
+    final segments = day.prayers
+        .map((entry) {
+          final (key, timeStr) = entry;
+          final name = localizedPrayerName(key, isArabic);
+          final formatted = _formatDisplayTime(timeStr, isArabic);
+          return '$name $formatted';
+        })
+        .join(' • ');
 
     final metaParts = <String>[
       if (day.city != null && day.city!.isNotEmpty) day.city!,

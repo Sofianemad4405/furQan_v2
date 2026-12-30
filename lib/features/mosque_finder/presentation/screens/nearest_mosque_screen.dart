@@ -1,8 +1,8 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:furqan/features/mosque_finder/domain/entities/mosque.dart';
 import 'package:furqan/features/mosque_finder/presentation/cubit/mosque_cubit.dart';
@@ -15,7 +15,7 @@ class NearestMosqueScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => sl<MosqueCubit>()..findMosques(),
+      create: (context) => context.read<MosqueCubit Function()>()()..findMosques(),
       child: Stack(
         children: [
           const AnimatedBackground(),
@@ -24,7 +24,7 @@ class NearestMosqueScreen extends StatelessWidget {
             appBar: AppBar(
               title: Text(
                 'mosque_finder_title'.tr(),
-                style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+                style: const TextStyle(fontFamily: FurqanType.arabicFamily),
               ),
               backgroundColor: Colors.transparent,
             ),
@@ -40,7 +40,7 @@ class NearestMosqueScreen extends StatelessWidget {
                       label: Text(
                         'find_nearest_mosque'.tr(),
                         style: const TextStyle(
-                          fontFamily: "IBM Plex Sans Arabic",
+                          fontFamily: FurqanType.arabicFamily,
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
@@ -57,7 +57,7 @@ class NearestMosqueScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const CircularProgressIndicator(),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: FurqanSpace.lg),
                         Text('searching_mosques'.tr()),
                       ],
                     ),
@@ -94,11 +94,11 @@ class NearestMosqueScreen extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
-                              fontFamily: 'IBM Plex Sans Arabic',
+                              fontFamily: FurqanType.arabicFamily,
                               color: isDark ? Colors.white70 : Colors.black87,
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: FurqanSpace.xl),
                           if (state.isPermissionError)
                             ElevatedButton.icon(
                               onPressed: () => Geolocator.openAppSettings(),
@@ -112,11 +112,11 @@ class NearestMosqueScreen extends StatelessWidget {
                                   vertical: 12,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                                 ),
                               ),
                             ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: FurqanSpace.md),
                           OutlinedButton.icon(
                             onPressed: () {
                               context.read<MosqueCubit>().findMosques();
@@ -129,7 +129,7 @@ class NearestMosqueScreen extends StatelessWidget {
                                 vertical: 12,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(FurqanRadius.md),
                               ),
                             ),
                           ),
@@ -148,11 +148,11 @@ class NearestMosqueScreen extends StatelessWidget {
                             size: 48,
                             color: Colors.grey,
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: FurqanSpace.lg),
                           Text(
                             'no_mosques_found'.tr(),
                             style: TextStyle(
-                              fontFamily: 'IBM Plex Sans Arabic',
+                              fontFamily: FurqanType.arabicFamily,
                               color:
                                   Theme.of(context).brightness ==
                                       Brightness.dark
@@ -160,7 +160,7 @@ class NearestMosqueScreen extends StatelessWidget {
                                   : Colors.black54,
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: FurqanSpace.lg),
                           ElevatedButton(
                             onPressed: () {
                               context.read<MosqueCubit>().findMosques();
@@ -173,7 +173,7 @@ class NearestMosqueScreen extends StatelessWidget {
                   }
                   return ListView.builder(
                     itemCount: state.mosques.length,
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(FurqanSpace.sm),
                     itemBuilder: (context, index) {
                       final mosque = state.mosques[index];
                       return _MosqueItem(mosque: mosque);

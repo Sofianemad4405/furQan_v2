@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -109,7 +110,7 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
         Expanded(
           flex: 2,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(FurqanSpace.lg),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -120,20 +121,20 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF059669).withValues(alpha: 0.1),
+                    color: FurqanColors.emerald.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFF059669).withValues(alpha: 0.2),
+                      color: FurqanColors.emerald.withValues(alpha: 0.2),
                       width: 3,
                     ),
                   ),
                   child: const Icon(
                     Icons.headphones_outlined,
                     size: 40,
-                    color: Color(0xFF059669),
+                    color: FurqanColors.emerald,
                   ),
                 ),
-                const Gap(16),
+                const Gap(FurqanSpace.lg),
                 Text(
                   widget.audio.name,
                   style: const TextStyle(
@@ -144,13 +145,13 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const Gap(4),
+                const Gap(FurqanSpace.xs),
                 Text(
                   widget.surahNameArabic,
                   style: const TextStyle(
                     fontFamily: 'Amiri',
                     fontSize: 14,
-                    color: Color(0xFF059669),
+                    color: FurqanColors.emerald,
                   ),
                 ),
                 const Spacer(),
@@ -162,12 +163,12 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
         Expanded(
           flex: 3,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(FurqanSpace.lg),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _buildProgressBar(isDark),
-                const Gap(24),
+                const Gap(FurqanSpace.xl),
                 _buildControls(),
               ],
             ),
@@ -191,7 +192,7 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: FurqanSpace.sm),
         Text(
           'tafsir_playing'.tr(),
           style: TextStyle(
@@ -223,7 +224,7 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
               Text(
                 'tafsir_playing'.tr(),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: FurqanType.caption,
                   fontWeight: FontWeight.w500,
                   color: isDark ? Colors.white54 : Colors.black54,
                   letterSpacing: 1.2,
@@ -250,7 +251,7 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF0F172A).withValues(alpha: 0.7)
+            ? FurqanColors.night.withValues(alpha: 0.7)
             : Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(40),
         border: Border.all(
@@ -271,37 +272,37 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
             width: 120,
             height: 120,
             decoration: BoxDecoration(
-              color: const Color(0xFF059669).withValues(alpha: 0.1),
+              color: FurqanColors.emerald.withValues(alpha: 0.1),
               shape: BoxShape.circle,
               border: Border.all(
-                color: const Color(0xFF059669).withValues(alpha: 0.2),
+                color: FurqanColors.emerald.withValues(alpha: 0.2),
                 width: 4,
               ),
             ),
             child: const Icon(
               Icons.headphones_outlined,
               size: 60,
-              color: Color(0xFF059669),
+              color: FurqanColors.emerald,
             ),
           ),
-          const Gap(32),
+          const Gap(FurqanSpace.xxl),
           Text(
             widget.audio.name,
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
-          const Gap(8),
+          const Gap(FurqanSpace.sm),
           Text(
             widget.surahNameArabic,
             style: const TextStyle(
               fontFamily: 'Amiri',
               fontSize: 18,
-              color: Color(0xFF059669),
+              color: FurqanColors.emerald,
             ),
           ),
           const Gap(40),
           _buildProgressBar(isDark),
-          const Gap(32),
+          const Gap(FurqanSpace.xxl),
           _buildControls(),
         ],
       ),
@@ -338,13 +339,13 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
           },
           barHeight: 5,
           baseBarColor: isDark ? Colors.white10 : Colors.black12,
-          progressBarColor: const Color(0xFF059669),
-          bufferedBarColor: const Color(0xFF059669).withValues(alpha: 0.2),
-          thumbColor: const Color(0xFF059669),
+          progressBarColor: FurqanColors.emerald,
+          bufferedBarColor: FurqanColors.emerald.withValues(alpha: 0.2),
+          thumbColor: FurqanColors.emerald,
           thumbRadius: 8,
           timeLabelTextStyle: TextStyle(
             color: isDark ? Colors.white54 : Colors.black54,
-            fontSize: 12,
+            fontSize: FurqanType.caption,
           ),
         );
       },
@@ -362,14 +363,14 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
               icon: const Icon(Icons.forward_10_rounded),
               iconSize: 32,
             ),
-            const Gap(24),
+            const Gap(FurqanSpace.xl),
             if (state.isLoading)
               Container(
                 width: 80,
                 height: 80,
                 padding: const EdgeInsets.all(20),
                 child: const CircularProgressIndicator(
-                  color: Color(0xFF059669),
+                  color: FurqanColors.emerald,
                   strokeWidth: 3,
                 ),
               )
@@ -378,7 +379,7 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
                 onPressed: _audioCubit.play,
                 icon: const Icon(Icons.play_circle_fill_rounded),
                 iconSize: 80,
-                color: const Color(0xFF059669),
+                color: FurqanColors.emerald,
                 padding: EdgeInsets.zero,
               )
             else
@@ -386,10 +387,10 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
                 onPressed: _audioCubit.pause,
                 icon: const Icon(Icons.pause_circle_filled_rounded),
                 iconSize: 80,
-                color: const Color(0xFF059669),
+                color: FurqanColors.emerald,
                 padding: EdgeInsets.zero,
               ),
-            const Gap(24),
+            const Gap(FurqanSpace.xl),
             IconButton(
               onPressed: () => _audioCubit.seekBackward(10),
               icon: const Icon(Icons.replay_10_rounded),

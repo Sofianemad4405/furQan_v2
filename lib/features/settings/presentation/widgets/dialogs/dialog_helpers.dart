@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -17,7 +18,7 @@ Widget buildBottomSheetContainer(
             100, // Extra padding for nav bar
       ),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        color: isDark ? FurqanColors.night : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -33,7 +34,7 @@ Widget buildBottomSheetContainer(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     fontFamily: context.locale.languageCode == 'ar'
-                        ? 'IBM Plex Sans Arabic'
+                        ? FurqanType.arabicFamily
                         : null,
                     color: isDark ? Colors.white : Colors.black,
                   ),
@@ -49,7 +50,7 @@ Widget buildBottomSheetContainer(
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: FurqanSpace.lg),
           content,
         ],
       ),
@@ -68,9 +69,9 @@ Widget buildChip(
     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
     decoration: BoxDecoration(
       color: isActive
-          ? const Color(0xFF10B981)
+          ? FurqanColors.emeraldBright
           : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[100]),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(FurqanRadius.sm),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -82,14 +83,14 @@ Widget buildChip(
               ? Colors.white
               : (isDark ? Colors.white70 : Colors.black54),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: FurqanSpace.xs),
         Text(
           label,
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.bold,
             fontFamily: context.locale.languageCode == 'ar'
-                ? 'IBM Plex Sans Arabic'
+                ? FurqanType.arabicFamily
                 : null,
             color: isActive
                 ? Colors.white
@@ -111,9 +112,9 @@ Widget buildSocialIcon(IconData icon, bool isDark) {
 
 ButtonStyle getButtonStyle() {
   return ElevatedButton.styleFrom(
-    backgroundColor: const Color(0xFF10B981),
+    backgroundColor: FurqanColors.emeraldBright,
     foregroundColor: Colors.white,
     padding: const EdgeInsets.symmetric(vertical: 16),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FurqanRadius.md)),
   );
 }

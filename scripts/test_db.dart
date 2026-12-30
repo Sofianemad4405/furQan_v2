@@ -5,27 +5,28 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 void main() async {
   sqfliteFfiInit();
   var databaseFactory = databaseFactoryFfi;
-  final dbPath = 'hadith.db';
+  const dbPath = 'hadith.db';
 
   if (!File(dbPath).existsSync()) {
-    print('Downloading...');
+    stdout.writeln('Downloading...');
     final dio = Dio();
     await dio.download('https://github.com/Sofianemad4405/furQan_ahadith/releases/download/v1/hadith.db', dbPath);
   }
 
-  print('Opening DB...');
+  stdout.writeln('Opening DB...');
   var db = await databaseFactory.openDatabase(dbPath);
   var result = await db.query('books');
-  print('Books:');
+  stdout.writeln('Books:');
   for (var row in result) {
-    print('    BookModel(');
-    print('      id: ${row['id']},');
-    print('      name: "${row['name']}",');
-    print('      titleAr: "${row['title_ar']}",');
-    print('      titleEn: "${row['title_en']}",');
-    print('      authorAr: "${row['author_ar']}",');
-    print('      authorEn: "${row['author_en']}",');
-    print('      hadithCount: ${row['hadith_count']},');
-    print('    ),');
+    stdout.writeln('    BookModel(');
+    stdout.writeln('      id: ${row['id']},');
+    stdout.writeln('      name: "${row['name']}",');
+    stdout.writeln('      titleAr: "${row['title_ar']}",');
+    stdout.writeln('      titleEn: "${row['title_en']}",');
+    stdout.writeln('      authorAr: "${row['author_ar']}",');
+    stdout.writeln('      authorEn: "${row['author_en']}",');
+    stdout.writeln('      hadithCount: ${row['hadith_count']},');
+    stdout.writeln('    ),');
   }
+  await db.close();
 }

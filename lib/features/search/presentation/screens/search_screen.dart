@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
@@ -10,6 +11,8 @@ import 'package:furqan/features/search/presentation/widgets/search_result_card.d
 import 'package:furqan/features/reading/presentation/screens/mode_selection.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
+
+part 'search_feedback.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -89,29 +92,24 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _onSearchChanged(String query) {
-    if (_debounce?.isActive ?? false) _debounce!.cancel();
-
-    // Check for English characters
-    final hasEnglish = RegExp(r'[a-zA-Z]').hasMatch(query);
-    if (hasEnglish && query.trim().isNotEmpty) {
-      // Emit SearchNotSupported state instead of showing SnackBar
-      context.read<SearchCubit>().showNotSupported();
+    _debounce?.cancel();
+    final cubit = context.read<SearchCubit>();
+    final keyword = query.trim();
+    setState(() {});
+    if (RegExp(r'[a-zA-Z]').hasMatch(keyword)) {
+      cubit.showNotSupported();
       return;
     }
 
+    // Stop the previous request immediately, including during the debounce.
+    cubit.clearSearch();
+    if (keyword.isEmpty && _searchFocusNode.hasFocus) {
+      _loadSearchHistory();
+    }
+    if (keyword.length < 2) return;
     _debounce = Timer(const Duration(milliseconds: 500), () {
-      final cubit = context.read<SearchCubit>();
-      if (query.trim().isEmpty) {
-        cubit.clearSearch();
-        if (_searchFocusNode.hasFocus) {
-          _loadSearchHistory();
-        }
-      } else if (query.trim().length >= 2) {
-        cubit.search(query.trim(), exactSearch: _exactSearch);
-      }
+      cubit.search(keyword, exactSearch: _exactSearch);
     });
-
-    setState(() {});
   }
 
   @override
@@ -131,13 +129,13 @@ class _SearchScreenState extends State<SearchScreen> {
             end: Alignment.bottomRight,
             colors: isDark
                 ? [
-                    const Color(0xFF0F172A),
-                    const Color(0xFF1E293B),
-                    const Color(0xFF0F172A),
+                    FurqanColors.night,
+                    FurqanColors.nightRaised,
+                    FurqanColors.night,
                   ]
                 : [
                     const Color(0xFFF8FAFC),
-                    const Color(0xFFE2E8F0),
+                    FurqanColors.hairline,
                     const Color(0xFFF1F5F9),
                   ],
             stops: const [0.0, 0.5, 1.0],
@@ -177,7 +175,7 @@ class _SearchScreenState extends State<SearchScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(child: _buildSearchBar(isDark, isArabic, responsive)),
-              const SizedBox(width: 12),
+              const SizedBox(width: FurqanSpace.md),
               _buildExactSearchToggle(isDark, isArabic, false),
             ],
           ),
@@ -204,22 +202,22 @@ class _SearchScreenState extends State<SearchScreen> {
             children: [
               AppBackButton(
                 onPressed: () => Navigator.of(context).pop(),
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                color: isDark ? Colors.white : FurqanColors.night,
                 size: 20,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: FurqanSpace.sm),
               Text(
                 'search_title'.tr(),
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: FurqanType.stat,
                   fontWeight: FontWeight.bold,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
+                  color: isDark ? Colors.white : FurqanColors.night,
                 ),
               ),
-              const SizedBox(width: 24),
+              const SizedBox(width: FurqanSpace.xl),
               Expanded(child: _buildSearchBar(isDark, isArabic, responsive)),
-              const SizedBox(width: 12),
+              const SizedBox(width: FurqanSpace.md),
               _buildExactSearchToggle(isDark, isArabic, true),
             ],
           ),
@@ -251,7 +249,7 @@ class _SearchScreenState extends State<SearchScreen> {
             children: [
               AppBackButton(
                 onPressed: () => Navigator.of(context).pop(),
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                color: isDark ? Colors.white : FurqanColors.night,
                 size: 20,
               ),
               Expanded(
@@ -263,15 +261,15 @@ class _SearchScreenState extends State<SearchScreen> {
                       style: TextStyle(
                         fontSize: responsive.fontSize(22),
                         fontWeight: FontWeight.bold,
-                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                        color: isDark ? Colors.white : const Color(0xFF0F172A),
+                        fontFamily: isArabic ? FurqanType.arabicFamily : null,
+                        color: isDark ? Colors.white : FurqanColors.night,
                       ),
                     ),
                     Text(
                       'search_subtitle'.tr(),
                       style: TextStyle(
                         fontSize: responsive.fontSize(12),
-                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        fontFamily: isArabic ? FurqanType.arabicFamily : null,
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.6)
                             : Colors.grey.shade600,
@@ -291,16 +289,16 @@ class _SearchScreenState extends State<SearchScreen> {
     return Container(
       height: 52,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        color: isDark ? FurqanColors.nightRaised : Colors.white,
+        borderRadius: BorderRadius.circular(FurqanRadius.sm),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.1)
-              : const Color(0xFF10B981).withValues(alpha: 0.2),
+              : FurqanColors.emeraldBright.withValues(alpha: 0.2),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.05),
+            color: FurqanColors.emeraldBright.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -308,9 +306,9 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       child: Row(
         children: [
-          const SizedBox(width: 16),
-          const Icon(Icons.search_rounded, color: Color(0xFF10B981)),
-          const SizedBox(width: 12),
+          const SizedBox(width: FurqanSpace.lg),
+          const Icon(Icons.search_rounded, color: FurqanColors.emeraldBright),
+          const SizedBox(width: FurqanSpace.md),
           Expanded(
             child: TextField(
               controller: _searchController,
@@ -323,8 +321,8 @@ class _SearchScreenState extends State<SearchScreen> {
                   : ui.TextDirection.ltr,
               style: TextStyle(
                 fontSize: 14,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
+                color: isDark ? Colors.white : FurqanColors.night,
               ),
               decoration: InputDecoration(
                 focusedBorder: InputBorder.none,
@@ -333,7 +331,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 hintText: 'search_hint'.tr(),
                 hintStyle: TextStyle(
                   fontSize: 14,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.4)
                       : Colors.grey.shade400,
@@ -346,6 +344,7 @@ class _SearchScreenState extends State<SearchScreen> {
           if (_searchController.text.isNotEmpty)
             IconButton(
               onPressed: () {
+                _debounce?.cancel();
                 _searchController.clear();
                 context.read<SearchCubit>().clearSearch();
                 if (_searchFocusNode.hasFocus) {
@@ -360,7 +359,7 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             )
           else
-            const SizedBox(width: 12),
+            const SizedBox(width: FurqanSpace.md),
         ],
       ),
     );
@@ -373,7 +372,8 @@ class _SearchScreenState extends State<SearchScreen> {
         onTap: () {
           setState(() => _exactSearch = !_exactSearch);
           final query = _searchController.text.trim();
-          if (query.isNotEmpty && query.length >= 2) {
+          if (query.length >= 2 && !RegExp(r'[a-zA-Z]').hasMatch(query)) {
+            _debounce?.cancel();
             context.read<SearchCubit>().search(
               query,
               exactSearch: _exactSearch,
@@ -386,21 +386,21 @@ class _SearchScreenState extends State<SearchScreen> {
           height: 52,
           decoration: BoxDecoration(
             color: _exactSearch
-                ? const Color(0xFF10B981)
-                : (isDark ? const Color(0xFF1E293B) : Colors.white),
-            borderRadius: BorderRadius.circular(8),
+                ? FurqanColors.emeraldBright
+                : (isDark ? FurqanColors.nightRaised : Colors.white),
+            borderRadius: BorderRadius.circular(FurqanRadius.sm),
             border: Border.all(
               color: _exactSearch
-                  ? const Color(0xFF059669)
+                  ? FurqanColors.emerald
                   : (isDark
                         ? Colors.white.withValues(alpha: 0.1)
-                        : const Color(0xFF10B981).withValues(alpha: 0.2)),
+                        : FurqanColors.emeraldBright.withValues(alpha: 0.2)),
             ),
             boxShadow: [
               BoxShadow(
                 color: _exactSearch
-                    ? const Color(0xFF10B981).withValues(alpha: 0.3)
-                    : const Color(0xFF10B981).withValues(alpha: 0.05),
+                    ? FurqanColors.emeraldBright.withValues(alpha: 0.3)
+                    : FurqanColors.emeraldBright.withValues(alpha: 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -414,16 +414,16 @@ class _SearchScreenState extends State<SearchScreen> {
                     ? Icons.filter_alt_off_rounded
                     : Icons.filter_alt_rounded,
                 size: 20,
-                color: _exactSearch ? Colors.white : const Color(0xFF10B981),
+                color: _exactSearch ? Colors.white : FurqanColors.emeraldBright,
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: FurqanSpace.xxs),
               Text(
                 'search_exact_label'.tr(),
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w600,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  color: _exactSearch ? Colors.white : const Color(0xFF10B981),
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
+                  color: _exactSearch ? Colors.white : FurqanColors.emeraldBright,
                 ),
               ),
             ],
@@ -516,11 +516,11 @@ class _SearchScreenState extends State<SearchScreen> {
               width: 40,
               height: 40,
               child: CircularProgressIndicator(
-                color: Color(0xFF10B981),
+                color: FurqanColors.emeraldBright,
                 strokeWidth: 3,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
             Text(
               'search_searching'.tr(),
               style: TextStyle(
@@ -553,7 +553,7 @@ class _SearchScreenState extends State<SearchScreen> {
             padding: EdgeInsets.all(16.0),
             child: Center(
               child: CircularProgressIndicator(
-                color: Color(0xFF10B981),
+                color: FurqanColors.emeraldBright,
                 strokeWidth: 2,
               ),
             ),
@@ -562,6 +562,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
         final ayah = results[index];
         return SearchResultCard(
+          key: ValueKey(ayah.number),
           ayah: ayah,
           isDark: isDark,
           searchQuery: _searchController.text.trim(),
@@ -608,7 +609,7 @@ class _SearchScreenState extends State<SearchScreen> {
     if (_isHistoryLoading) {
       return const Center(
         child: CircularProgressIndicator(
-          color: Color(0xFF10B981),
+          color: FurqanColors.emeraldBright,
           strokeWidth: 2,
         ),
       );
@@ -627,7 +628,7 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       itemCount: _searchHistory.length + 1,
       separatorBuilder: (_, index) =>
-          index == 0 ? const SizedBox(height: 8) : const SizedBox(height: 8),
+          index == 0 ? const SizedBox(height: FurqanSpace.sm) : const SizedBox(height: FurqanSpace.sm),
       itemBuilder: (context, index) {
         if (index == 0) {
           return Row(
@@ -638,7 +639,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                   color: isDark ? Colors.white70 : const Color(0xFF334155),
                 ),
               ),
@@ -647,8 +648,8 @@ class _SearchScreenState extends State<SearchScreen> {
                 child: Text(
                   isArabic ? 'مسح' : 'Clear',
                   style: TextStyle(
-                    color: const Color(0xFF10B981),
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    color: FurqanColors.emeraldBright,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                   ),
                 ),
               ),
@@ -660,6 +661,7 @@ class _SearchScreenState extends State<SearchScreen> {
         return InkWell(
           borderRadius: BorderRadius.circular(10),
           onTap: () {
+            _debounce?.cancel();
             _searchController.text = query;
             _searchController.selection = TextSelection.fromPosition(
               TextPosition(offset: query.length),
@@ -680,7 +682,7 @@ class _SearchScreenState extends State<SearchScreen> {
               border: Border.all(
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.08)
-                    : const Color(0xFF10B981).withValues(alpha: 0.15),
+                    : FurqanColors.emeraldBright.withValues(alpha: 0.15),
               ),
             ),
             child: Row(
@@ -688,7 +690,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 const Icon(
                   Icons.history_rounded,
                   size: 18,
-                  color: Color(0xFF10B981),
+                  color: FurqanColors.emeraldBright,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -698,8 +700,8 @@ class _SearchScreenState extends State<SearchScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14,
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                      fontFamily: isArabic ? FurqanType.arabicFamily : null,
+                      color: isDark ? Colors.white : FurqanColors.night,
                     ),
                   ),
                 ),
@@ -711,188 +713,4 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildEmptyState(
-    bool isDark,
-    bool isArabic,
-    Responsive responsive,
-    bool isLandscape,
-  ) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: responsive.sp(48)),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: (const Color(0xFF10B981)).withValues(alpha: 0.1),
-              ),
-              child: const Icon(
-                Icons.search_rounded,
-                size: 60,
-                color: Color(0xFF10B981),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'search_empty_title'.tr(),
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'search_empty_subtitle'.tr(),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.4,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                color: isDark ? Colors.white60 : Colors.grey.shade600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNoResultsState(
-    bool isDark,
-    bool isArabic,
-    String keyword,
-    Responsive responsive,
-    bool isLandscape,
-  ) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.search_off_rounded, size: 72, color: Colors.orange),
-          const SizedBox(height: 24),
-          Text(
-            'search_no_results_title'.tr(),
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              color: isDark ? Colors.white : const Color(0xFF0F172A),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'search_no_results_subtitle'.tr(namedArgs: {'keyword': keyword}),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              color: isDark ? Colors.white60 : Colors.grey.shade600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNotSupportedState(
-    bool isDark,
-    bool isArabic,
-    Responsive responsive,
-    bool isLandscape,
-  ) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.translate_rounded,
-            size: 72,
-            color: isDark ? Colors.orange.shade300 : Colors.orange,
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'search_arabic_only_title'.tr(),
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              color: isDark ? Colors.white : const Color(0xFF0F172A),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Text(
-              'search_arabic_only_subtitle'.tr(),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.5,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                color: isDark ? Colors.white60 : Colors.grey.shade600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildErrorState(
-    bool isDark,
-    bool isArabic,
-    String message,
-    bool isNetworkError,
-    Responsive responsive,
-    bool isLandscape,
-  ) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            isNetworkError
-                ? Icons.wifi_off_rounded
-                : Icons.error_outline_rounded,
-            size: 72,
-            color: Colors.red,
-          ),
-          const SizedBox(height: 24),
-          Text(
-            message.tr(),
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              color: isDark ? Colors.white : const Color(0xFF0F172A),
-            ),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: () {
-              final query = _searchController.text.trim();
-              if (query.isNotEmpty) {
-                context.read<SearchCubit>().search(query);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
-              ),
-            ),
-            child: Text('common_retry'.tr()),
-          ),
-        ],
-      ),
-    );
-  }
 }

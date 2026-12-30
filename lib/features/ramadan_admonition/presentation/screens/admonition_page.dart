@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -138,7 +139,7 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
 
     return Stack(
       children: [
@@ -152,7 +153,7 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
             title: Text(
               isArabic ? 'مواعظ رمضانية' : 'Ramadan Admonitions',
               style: TextStyle(
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
+                fontFamily: isArabic ? FurqanType.arabicFamily : 'Ubuntu',
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: textColor,
@@ -226,8 +227,8 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
 
   // ─── Day strip ────────────────────────────────────────────
   Widget _buildDaySelector(AdmonitionLoaded state, bool isDark, bool isArabic) {
-    const gold = Color(0xFFD4AF37);
-    const emerald = Color(0xFF047857);
+    const gold = FurqanColors.gold;
+    const emerald = FurqanColors.emeraldInk;
 
     return Container(
       height: 52,
@@ -274,7 +275,7 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
                       : isDark
                       ? Colors.white.withValues(alpha: 0.06)
                       : Colors.white.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                   border: Border.all(
                     color: isSelected
                         ? (isDark ? gold.withValues(alpha: 0.55) : emerald)
@@ -299,8 +300,8 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
                   child: Text(
                     isArabic ? _toArabicNumerals(day) : '$day',
                     style: TextStyle(
-                      fontFamily: 'IBM Plex Sans Arabic',
-                      fontSize: 13,
+                      fontFamily: FurqanType.arabicFamily,
+                      fontSize: FurqanType.label,
                       fontWeight: isSelected
                           ? FontWeight.w700
                           : FontWeight.w400,
@@ -322,8 +323,8 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
 
   // ─── Flip nav row ─────────────────────────────────────────
   Widget _buildFlipNavRow(AdmonitionLoaded state, bool isDark, bool isArabic) {
-    const gold = Color(0xFFD4AF37);
-    const emerald = Color(0xFF047857);
+    const gold = FurqanColors.gold;
+    const emerald = FurqanColors.emeraldInk;
     final accent = isDark ? gold : emerald;
     final disabled = isDark
         ? Colors.white.withValues(alpha: 0.2)
@@ -361,8 +362,8 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
                 ? 'اليوم ${_toArabicNumerals(state.currentDay)} من ${_toArabicNumerals(30)}'
                 : 'Day ${state.currentDay} of 30',
             style: TextStyle(
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
-              fontSize: 13,
+              fontFamily: isArabic ? FurqanType.arabicFamily : 'Ubuntu',
+              fontSize: FurqanType.label,
               fontWeight: FontWeight.w600,
               color: isDark
                   ? gold.withValues(alpha: 0.9)

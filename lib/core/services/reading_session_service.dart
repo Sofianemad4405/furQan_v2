@@ -3,7 +3,7 @@ import 'dart:developer';
 
 import 'package:flutter/widgets.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/user_progress/domain/user_progress_repo.dart';
 
 /// Configuration for reading session tracking
 class ReadingSessionConfig {

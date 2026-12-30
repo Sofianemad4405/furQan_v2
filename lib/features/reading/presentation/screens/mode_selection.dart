@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -7,11 +8,10 @@ import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
+import 'package:furqan/features/listening/domain/reciter_catalog.dart';
 import 'package:furqan/features/listening/presentation/screens/recitation_selection.dart';
 import 'package:furqan/features/listening/presentation/screens/reciter_selection.dart';
-import 'package:furqan/features/reading/data/enums/enums.dart';
+import 'package:furqan/features/reading/domain/reading_status.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dart';
@@ -60,6 +60,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     final surahIndex = widget.surahNumber.toString().padLeft(3, '0');
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       context.read<ReadingCubit>().loadSurah(surahIndex);
       _loadSurahMeta();
     });
@@ -67,7 +68,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
 
   Future<void> _loadSurahMeta() async {
     try {
-      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final getAllSurahMetaUseCase = context.read<GetAllSurahMetaUseCase>();
       final surahs = await getAllSurahMetaUseCase();
       if (mounted && surahs.isNotEmpty && widget.surahNumber <= surahs.length) {
         setState(() {
@@ -84,15 +85,15 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     int totalAyahs,
     bool isDark,
   ) async {
-    // final prefs = await SharedPreferences.getInstance();
-    final prefs = sl<Prefs>();
+    final prefs = context.read<Prefs>();
     // Use the correct key that matches what landing page saves
     final defaultReciterId = prefs.listeningModeDefaultReciter;
 
-    final dataSource = sl<RecitersDataSource>();
+    final dataSource = context.read<ReciterCatalog>();
     final reciter = await dataSource.getReciterById(defaultReciterId);
 
-    if (reciter != null && mounted) {
+    if (!context.mounted) return;
+    if (reciter != null) {
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -146,7 +147,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
               builder: (context, state) {
                 if (state.status == ReadingStatus.loading) {
                   return const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF059669)),
+                    child: CircularProgressIndicator(color: FurqanColors.emerald),
                   );
                 }
 
@@ -319,18 +320,6 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                     responsive: responsive,
                     isLandscape: false,
                   ),
-                  //SizedBox(height: responsive.sp(16)),
-                  //_buildModeCard(
-                  //  context: context,
-                  //  mode: ModeType.uthmani,
-                  //  title: 'reading_uthmani_mode'.tr(),
-                  //  subtitle: 'reading_mode_uthmani_subtitle'.tr(),
-                  //  icon: Icons.text_format_rounded,
-                  //  highlight: false,
-                  //  isDark: isDark,
-                  //  responsive: responsive,
-                  //  isLandscape: false,
-                  //),
                 ],
               ),
             ),
@@ -353,7 +342,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
         Expanded(
           flex: 1,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(FurqanSpace.lg),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -368,7 +357,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 Text(
                   _surahMeta != null
                       ? (context.locale.languageCode == 'ar'
@@ -407,7 +396,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 _buildModeCard(
                   context: context,
                   mode: ModeType.mushafText,
@@ -419,7 +408,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 _buildModeCard(
                   context: context,
                   mode: ModeType.tajweed,
@@ -435,7 +424,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 _buildModeCard(
                   context: context,
                   mode: ModeType.warsh,
@@ -451,7 +440,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 _buildModeCard(
                   context: context,
                   mode: ModeType.listening,
@@ -463,7 +452,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 _buildModeCard(
                   context: context,
                   mode: ModeType.reading,
@@ -475,18 +464,6 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                // const SizedBox(height: 8),
-                // _buildModeCard(
-                //   context: context,
-                //   mode: ModeType.uthmani,
-                //   title: 'reading_uthmani_mode'.tr(),
-                //   subtitle: 'reading_mode_uthmani_subtitle'.tr(),
-                //   icon: Icons.text_format_rounded,
-                //   highlight: false,
-                //   isDark: isDark,
-                //   responsive: responsive,
-                //   isLandscape: true,
-                // ),
               ],
             ),
           ),
@@ -541,7 +518,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             context,
             MaterialPageRoute(
               builder: (_) => BlocProvider<MushafTextCubit>(
-                create: (_) => sl<MushafTextCubit>(),
+                create: (context) => context.read<MushafTextCubit Function()>()(),
                 child: MushafTextViewScreen(
                   initialSurahNumber: widget.surahNumber,
                   // initialAyahNumber is passed as 1-indexed ayah number
@@ -556,7 +533,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             context,
             MaterialPageRoute(
               builder: (_) => BlocProvider<MushafTextCubit>(
-                create: (_) => sl<MushafTextCubit>(),
+                create: (context) => context.read<MushafTextCubit Function()>()(),
                 child: MushafTextViewScreen(
                   initialSurahNumber: widget.surahNumber,
                   initialAyahNumber: widget.initialAyahNumber,
@@ -581,7 +558,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             context,
             MaterialPageRoute(
               builder: (_) => BlocProvider<TajweedCubit>(
-                create: (_) => sl<TajweedCubit>()
+                create: (context) => context.read<TajweedCubit Function()>()()
                   ..loadSurah(
                     surahNumber: widget.surahNumber,
                     initialAyahNumber: widget.initialAyahNumber,
@@ -603,36 +580,21 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             ),
           );
         }
-        // else if (mode == ModeType.uthmani) {
-        //   // Navigate to Uthmani Reading Screen
-        //   Navigator.push(
-        //     context,
-        //     MaterialPageRoute(
-        //       builder: (_) => BlocProvider<UthmaniCubit>(
-        //         create: (_) => sl<UthmaniCubit>(),
-        //         child: UthmaniReadingScreen(
-        //           surahNumber: widget.surahNumber,
-        //           initialAyahNumber: widget.initialAyahIndex,
-        //         ),
-        //       ),
-        //     ),
-        //   );
-        // }
       },
       child: Container(
         padding: EdgeInsets.all(padding),
         decoration: BoxDecoration(
           color: isDark
               ? (highlight
-                    ? const Color(0xFF059669).withValues(alpha: 0.1)
+                    ? FurqanColors.emerald.withValues(alpha: 0.1)
                     : Colors.white.withValues(alpha: 0.05))
               : (highlight
-                    ? const Color(0xFF059669).withValues(alpha: 0.05)
+                    ? FurqanColors.emerald.withValues(alpha: 0.05)
                     : Colors.white),
           borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(
             color: highlight
-                ? const Color(0xFF059669)
+                ? FurqanColors.emerald
                 : (isDark
                       ? Colors.white.withValues(alpha: 0.1)
                       : Colors.grey.withValues(alpha: 0.2)),
@@ -645,7 +607,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
               padding: EdgeInsets.all(iconPadding),
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF1E293B)
+                    ? FurqanColors.nightRaised
                     : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(iconBorderRadius),
               ),
@@ -653,7 +615,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 icon,
                 size: iconSize,
                 color: highlight
-                    ? const Color(0xFF059669)
+                    ? FurqanColors.emerald
                     : (isDark ? Colors.white54 : Colors.black54),
               ),
             ),
@@ -669,8 +631,6 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                       fontSize: titleFontSize,
                       color: isDark ? Colors.white : Colors.black,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     subtitle,
@@ -680,14 +640,12 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                           ? Colors.blueGrey[300]
                           : Colors.blueGrey[500],
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
             if (highlight)
-              const Icon(Icons.check_circle_rounded, color: Color(0xFF059669)),
+              const Icon(Icons.check_circle_rounded, color: FurqanColors.emerald),
           ],
         ),
       ),

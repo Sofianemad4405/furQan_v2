@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -8,18 +9,18 @@ class Tips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(FurqanSpace.lg),
       decoration: BoxDecoration(
         color: isDark
             ? Colors.blue.withValues(alpha: 0.1)
             : Colors.blue.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FurqanRadius.lg),
         border: Border.all(color: Colors.blue.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
           const Icon(Icons.lightbulb_outline, color: Colors.blue),
-          const SizedBox(width: 16),
+          const SizedBox(width: FurqanSpace.lg),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,11 +33,11 @@ class Tips extends StatelessWidget {
                     color: isDark ? Colors.blue[100] : Colors.blue[900],
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: FurqanSpace.xs),
                 Text(
                   'home_tips_content'.tr(),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     color: isDark ? Colors.blue[200] : Colors.blue[800],
                     height: 1.4,
                   ),

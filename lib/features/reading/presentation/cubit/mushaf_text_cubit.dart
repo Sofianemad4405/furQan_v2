@@ -1,11 +1,12 @@
 import 'dart:developer' as dev;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/reading/data/repos/mushaf_text_repository.dart';
+import 'package:furqan/features/reading/domain/mushaf_text.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
 import 'package:furqan/features/reading/presentation/cubit/mushaf_text_state.dart';
 
 class MushafTextCubit extends Cubit<MushafTextState> {
-  final MushafTextRepository repository;
+  int _loadRevision = 0;
+  final MushafText repository;
 
   MushafTextCubit({required this.repository}) : super(const MushafTextState());
 
@@ -15,6 +16,8 @@ class MushafTextCubit extends Cubit<MushafTextState> {
     required int surahNumber,
     int? initialAyahNumber,
   }) async {
+    if (isClosed) return;
+    final revision = ++_loadRevision;
     dev.log('🕌 MushafTextCubit: Loading surah $surahNumber...');
 
     emit(
@@ -30,6 +33,7 @@ class MushafTextCubit extends Cubit<MushafTextState> {
     try {
       // Load all surahs to cache, then get the specific one
       final allSurahs = await repository.loadAllSurahs();
+      if (isClosed || revision != _loadRevision) return;
 
       // Convert 1-indexed surah number to 0-indexed
       final surahIndex = surahNumber - 1;
@@ -52,6 +56,7 @@ class MushafTextCubit extends Cubit<MushafTextState> {
         ),
       );
     } catch (e, stack) {
+      if (isClosed || revision != _loadRevision) return;
       dev.log('🔴 MushafTextCubit Error: $e\n$stack');
       emit(
         state.copyWith(

@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -97,7 +98,7 @@ class _HizbIndicatorState extends State<HizbIndicator>
                     widget.isArabic ? 'الحزب' : 'Hizb',
                     style: TextStyle(
                       fontFamily: widget.isArabic ? 'Amiri' : null,
-                      fontSize: 13,
+                      fontSize: FurqanType.label,
                       fontWeight: FontWeight.w600,
                       color: const Color(0xFF1B5E20),
                       height: 1.1,
@@ -146,13 +147,13 @@ class _HizbStarPainter extends CustomPainter {
     canvas.drawPath(
       starPath,
       Paint()
-        ..shader = RadialGradient(
+        ..shader = const RadialGradient(
           colors: [
-            const Color(0xFFE8F5E9),
-            const Color(0xFFC8E6C9),
-            const Color(0xFFA5D6A7),
+            Color(0xFFE8F5E9),
+            Color(0xFFC8E6C9),
+            Color(0xFFA5D6A7),
           ],
-          stops: const [0.0, 0.6, 1.0],
+          stops: [0.0, 0.6, 1.0],
         ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: outerR))
         ..style = PaintingStyle.fill,
     );

@@ -11,6 +11,18 @@ class ZikrItemModel extends ZikrItemEntity {
     required super.audioUrl,
   });
 
+  factory ZikrItemModel.fromEntity(ZikrItemEntity value) =>
+      value is ZikrItemModel
+      ? value
+      : ZikrItemModel(
+          id: value.id,
+          arabicText: value.arabicText,
+          translatedText: value.translatedText,
+          languageArabicTranslatedText: value.languageArabicTranslatedText,
+          repeatCount: value.repeatCount,
+          audioUrl: value.audioUrl,
+        );
+
   factory ZikrItemModel.fromJson(Map<String, dynamic> json) {
     return ZikrItemModel(
       id: json['ID'] as int,

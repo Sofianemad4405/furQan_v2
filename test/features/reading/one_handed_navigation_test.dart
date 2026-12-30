@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:furqan/features/reading/presentation/widgets/mushaf/one_handed_navigation_overlay.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_page_controls.dart';
 
 void main() {
   for (final direction in TextDirection.values) {
@@ -13,15 +13,19 @@ void main() {
         MaterialApp(
           home: Directionality(
             textDirection: direction,
-            child: Stack(
+            child: Column(
               children: [
-                PageView.builder(
-                  controller: controller,
-                  itemCount: 3,
-                  itemBuilder: (_, index) => Center(child: Text('$index')),
+                Expanded(
+                  child: PageView.builder(
+                    controller: controller,
+                    itemCount: 3,
+                    itemBuilder: (_, index) => Center(child: Text('$index')),
+                  ),
                 ),
-                Positioned.fill(
-                  child: OneHandedNavigationOverlay(controller: controller),
+                MushafPageControls(
+                  controller: controller,
+                  color: Colors.black,
+                  child: const SizedBox.shrink(),
                 ),
               ],
             ),

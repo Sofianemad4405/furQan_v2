@@ -1,13 +1,13 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:furqan/features/search/data/models/search_response.dart';
+import 'package:furqan/features/search/domain/search_response.dart';
 import 'dart:ui' as ui;
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
-import 'package:furqan/features/reading/data/repos/reading_repo.dart';
-import 'package:furqan/core/entities/tafsir_entity.dart';
-import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
+import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
+import 'package:furqan/features/reading/presentation/widgets/tafsir_content.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'dart:developer' as logger;
 import 'package:furqan/core/ui/snackbar_helper.dart';
@@ -36,14 +36,8 @@ class _SearchResultCardState extends State<SearchResultCard> {
   late final AudioPlayer _player;
   bool _isPlaying = false;
   bool _isLoading = false;
-  bool _showMore = false; // Toggle for showing tafsir
-
-  // Tafsir state
-  bool _tafsirLoading = false;
-  VerseTafsirEntity? _tafsir;
-  String? _tafsirError;
-  int _selectedTafsirId = 5; // Default: At-Tafsir al-Muyassar (Updated ID)
-  List<TafsirProviderEntity> _tafsirProviders = [];
+  bool _showMore = false;
+  bool _openedTafsir = false;
 
   // Transliteration state
   String? _transliteration;
@@ -57,17 +51,18 @@ class _SearchResultCardState extends State<SearchResultCard> {
       _player,
       'search_${widget.ayah.number}',
     );
-    _loadTafsirProviders();
     _loadTransliteration();
   }
 
   Future<void> _loadTransliteration() async {
     setState(() => _transliterationLoading = true);
     try {
-      final transliteration = await sl<ReadingRepo>().getTransliteration(
-        widget.ayah.surah.number,
-        widget.ayah.numberInSurah,
-      );
+      final transliteration = await context
+          .read<VerseResources>()
+          .getTransliteration(
+            widget.ayah.surah.number,
+            widget.ayah.numberInSurah,
+          );
       if (mounted) {
         setState(() {
           _transliteration = transliteration;
@@ -89,111 +84,48 @@ class _SearchResultCardState extends State<SearchResultCard> {
     super.dispose();
   }
 
-  Future<void> _loadTafsirProviders() async {
-    try {
-      final repository = sl<ReadingRepo>();
-      final providers = await repository.getTafsirProviders();
-      if (mounted) {
-        setState(() {
-          _tafsirProviders = providers;
-          // Ensure selected ID is valid among available providers
-          if (_tafsirProviders.isNotEmpty &&
-              !_tafsirProviders.any((p) => p.id == _selectedTafsirId)) {
-            // Default to the first available provider or Muyassar if found
-            final defaultTafsir = _tafsirProviders.any((p) => p.id == 5)
-                ? 5
-                : _tafsirProviders.first.id;
-            _selectedTafsirId = defaultTafsir;
-          }
-        });
-      }
-    } catch (e) {
-      logger.log('❌ Error loading tafsir providers: $e');
-    }
-  }
-
   Future<void> _togglePlayPause() async {
-    if (_isPlaying) {
-      await _player.pause();
-      setState(() => _isPlaying = false);
-    } else {
-      setState(() => _isLoading = true);
-      try {
-        // Stop other audio sources (fire-and-forget)
-        GlobalAudioManager().stopAllExcept('search_${widget.ayah.number}');
-
-        final repository = sl<ReadingRepo>();
-        final surahIndex = widget.ayah.surah.number;
-        final verseAudioMap = await repository.getVerseAudio(
-          surahIndex,
-          widget.ayah.numberInSurah,
-        );
-
-        if (verseAudioMap.isNotEmpty) {
-          final verseAudio = verseAudioMap.values.first;
-          await _player.setUrl(verseAudio.url);
-          _player.play();
-
-          setState(() {
-            _isPlaying = true;
-            _isLoading = false;
-          });
-
-          _player.playerStateStream.listen((state) {
-            if (state.processingState == ProcessingState.completed) {
-              if (mounted) {
-                setState(() => _isPlaying = false);
-              }
-            }
-          });
-        } else {
-          throw Exception('No audio found');
-        }
-      } catch (e) {
-        logger.log('❌ Audio error: $e');
-        setState(() {
-          _isLoading = false;
-          _isPlaying = false;
-        });
-        if (mounted) {
-          SnackBarHelper.showSnackBarOnce(
-            context,
-            'errors_audio_play'.tr(),
-            backgroundColor: Colors.red,
-          );
-        }
-      }
-    }
-  }
-
-  Future<void> _loadTafsir() async {
-    if (_tafsirLoading) return;
-
-    setState(() {
-      _tafsirLoading = true;
-      _tafsirError = null;
-    });
-
+    if (_isLoading) return;
     try {
-      final repository = sl<ReadingRepo>();
-      final tafsir = await repository.getVerseTafsir(
-        _selectedTafsirId,
+      if (_isPlaying) {
+        await _player.pause();
+        return;
+      }
+      setState(() => _isLoading = true);
+      GlobalAudioManager().stopAllExcept('search_${widget.ayah.number}');
+      final audio = await context.read<VerseResources>().getVerseAudio(
         widget.ayah.surah.number,
         widget.ayah.numberInSurah,
       );
+      if (!mounted) return;
+      if (audio.isEmpty) throw StateError('No verse audio available');
+      await _player.setUrl(audio.values.first.url);
+      if (!mounted) return;
+      setState(() {
+        _isPlaying = true;
+        _isLoading = false;
+      });
 
-      if (mounted) {
-        setState(() {
-          _tafsir = tafsir;
-          _tafsirLoading = false;
-        });
+      // The play future completes on pause, stop or completion. Avoid adding
+      // another stream listener on every tap.
+      await _player.play();
+      if (!mounted) return;
+      if (_player.processingState == ProcessingState.completed) {
+        await _player.pause();
       }
-    } catch (e) {
-      logger.log('❌ Error loading tafsir: $e');
+    } catch (error) {
+      if (!mounted) return;
+      logger.log('Verse audio playback failed', error: error);
+      SnackBarHelper.showSnackBarOnce(
+        context,
+        'errors_audio_play'.tr(),
+        backgroundColor: Colors.red,
+      );
+    } finally {
       if (mounted) {
         setState(() {
-          _tafsirError = 'errors_tafsir_load'.tr();
-          _tafsirLoading = false;
+          _isLoading = false;
+          _isPlaying = false;
         });
       }
     }
@@ -234,7 +166,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
         TextSpan(
           text: text.substring(index, index + query.length),
           style: baseStyle.copyWith(
-            backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.3),
+            backgroundColor: FurqanColors.emeraldBright.withValues(alpha: 0.3),
             color: widget.isDark ? Colors.white : Colors.black,
             fontWeight: FontWeight.bold,
           ),
@@ -256,7 +188,10 @@ class _SearchResultCardState extends State<SearchResultCard> {
     if (widget.isCompact) {
       return _buildCompactCard();
     }
-    return _buildFullCard();
+    return ValueListenableBuilder<bool>(
+      valueListenable: context.read<Prefs>().transliteration,
+      builder: (_, visible, _) => _buildFullCard(visible),
+    );
   }
 
   Widget _buildCompactCard() {
@@ -266,12 +201,12 @@ class _SearchResultCardState extends State<SearchResultCard> {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: widget.isDark ? const Color(0xFF1E293B) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          color: widget.isDark ? FurqanColors.nightRaised : Colors.white,
+          borderRadius: BorderRadius.circular(FurqanRadius.md),
           border: Border.all(
             color: widget.isDark
                 ? Colors.white.withValues(alpha: 0.05)
-                : const Color(0xFF10B981).withValues(alpha: 0.1),
+                : FurqanColors.emeraldBright.withValues(alpha: 0.1),
           ),
         ),
         child: Row(
@@ -281,7 +216,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
               height: 36,
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFF10B981), Color(0xFF059669)],
+                  colors: [FurqanColors.emeraldBright, FurqanColors.emerald],
                 ),
                 shape: BoxShape.circle,
               ),
@@ -291,7 +226,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                   ),
                 ),
               ),
@@ -308,14 +243,14 @@ class _SearchResultCardState extends State<SearchResultCard> {
                         ? widget.ayah.surah.name
                         : widget.ayah.surah.englishName,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: FurqanType.label,
                       fontWeight: FontWeight.bold,
                       color: widget.isDark ? Colors.white : Colors.black87,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: FurqanSpace.xxs),
                   Text(
                     'search_ayah_number'.tr(
                       namedArgs: {
@@ -336,21 +271,21 @@ class _SearchResultCardState extends State<SearchResultCard> {
     );
   }
 
-  Widget _buildFullCard() {
+  Widget _buildFullCard(bool visible) {
     final isArabic = context.locale.languageCode == 'ar';
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: widget.isDark ? const Color(0xFF1E293B) : Colors.white,
+        color: widget.isDark ? FurqanColors.nightRaised : Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: widget.isDark
               ? Colors.white.withValues(alpha: 0.05)
-              : const Color(0xFF10B981).withValues(alpha: 0.1),
+              : FurqanColors.emeraldBright.withValues(alpha: 0.1),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.05),
+            color: FurqanColors.emeraldBright.withValues(alpha: 0.05),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -359,9 +294,22 @@ class _SearchResultCardState extends State<SearchResultCard> {
       child: Column(
         children: [
           _buildCardHeader(isArabic),
-          _buildCardBody(),
-          if (_showMore) _buildTafsirSection(isArabic),
-          _buildCardFooter(isArabic),
+          _buildCardBody(visible),
+          if (_openedTafsir)
+            Visibility(
+              visible: _showMore,
+              maintainState: true,
+              child: Padding(
+                padding: const EdgeInsets.all(FurqanSpace.md),
+                child: TafsirContent(
+                  surahNumber: widget.ayah.surah.number,
+                  ayahNumber: widget.ayah.numberInSurah,
+                  initialProviderId: 5,
+                  isDark: widget.isDark,
+                ),
+              ),
+            ),
+          _buildCardFooter(visible),
         ],
       ),
     );
@@ -369,7 +317,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
 
   Widget _buildCardHeader(bool isArabic) {
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(FurqanSpace.md),
       child: Row(
         children: [
           Container(
@@ -377,7 +325,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
             height: 44,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF10B981), Color(0xFF059669)],
+                colors: [FurqanColors.emeraldBright, FurqanColors.emerald],
               ),
               shape: BoxShape.circle,
             ),
@@ -392,7 +340,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: FurqanSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -412,7 +360,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                     namedArgs: {'number': widget.ayah.numberInSurah.toString()},
                   ),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     color: widget.isDark ? Colors.white60 : Colors.black54,
                   ),
                 ),
@@ -434,7 +382,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
         decoration: BoxDecoration(
           color: _isPlaying
               ? const Color(0xFFEF4444)
-              : const Color(0xFF10B981).withValues(alpha: 0.1),
+              : FurqanColors.emeraldBright.withValues(alpha: 0.1),
           shape: BoxShape.circle,
         ),
         child: Center(
@@ -444,12 +392,12 @@ class _SearchResultCardState extends State<SearchResultCard> {
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Color(0xFF10B981),
+                    color: FurqanColors.emeraldBright,
                   ),
                 )
               : Icon(
                   _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                  color: _isPlaying ? Colors.white : const Color(0xFF10B981),
+                  color: _isPlaying ? Colors.white : FurqanColors.emeraldBright,
                   size: 24,
                 ),
         ),
@@ -457,18 +405,18 @@ class _SearchResultCardState extends State<SearchResultCard> {
     );
   }
 
-  Widget _buildCardBody() {
+  Widget _buildCardBody(bool visible) {
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
         width: double.infinity,
         margin: const EdgeInsets.symmetric(horizontal: 12),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(FurqanSpace.lg),
         decoration: BoxDecoration(
           color: widget.isDark
               ? Colors.white.withValues(alpha: 0.03)
               : const Color(0xFFF1F5F9),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
         ),
         child: Column(
           children: [
@@ -481,139 +429,14 @@ class _SearchResultCardState extends State<SearchResultCard> {
                 color: widget.isDark ? Colors.white : Colors.black87,
               ),
             ),
-            _buildTransliterationText(),
+            if (visible) _buildTransliterationText(),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTafsirSection(bool isArabic) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF10B981).withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFF10B981).withValues(alpha: 0.1),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'tafsir'.tr(),
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF10B981),
-                ),
-              ),
-              _buildTafsirSelector(),
-            ],
-          ),
-          const Divider(height: 24),
-          if (_tafsirLoading)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Color(0xFF10B981),
-                ),
-              ),
-            )
-          else if (_tafsirError != null)
-            Text(
-              _tafsirError!,
-              style: const TextStyle(color: Colors.red, fontSize: 13),
-            )
-          else if (_tafsir != null && _tafsir!.text.isNotEmpty)
-            Builder(
-              builder: (context) {
-                // Check if the current selected tafsir is English to set LTR
-                final isEnglishTafsir = _tafsirProviders.any(
-                  (p) => p.id == _selectedTafsirId && p.language == 'en',
-                );
-
-                return Text(
-                  _tafsir!.text,
-                  textAlign: isEnglishTafsir ? TextAlign.left : TextAlign.right,
-                  textDirection: isEnglishTafsir
-                      ? ui.TextDirection.ltr
-                      : ui.TextDirection.rtl,
-                  style: TextStyle(
-                    fontSize: 15,
-                    height: 1.6,
-                    color: widget.isDark ? Colors.white70 : Colors.black87,
-                  ),
-                );
-              },
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0),
-              child: Text(
-                'reading_no_tafsir_for_ayah'.tr(),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontStyle: FontStyle.italic,
-                  color: widget.isDark ? Colors.white38 : Colors.grey,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTafsirSelector() {
-    return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF10B981).withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<int>(
-          value: _selectedTafsirId,
-          icon: const Icon(
-            Icons.keyboard_arrow_down,
-            size: 16,
-            color: Color(0xFF10B981),
-          ),
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            fontFamily: "IBM Plex Sans Arabic",
-            color: Color(0xFF10B981),
-          ),
-          items: _tafsirProviders.map((p) {
-            return DropdownMenuItem<int>(
-              value: p.id,
-              child: Text(p.name ?? 'Unknown'),
-            );
-          }).toList(),
-          onChanged: (val) {
-            if (val != null) {
-              setState(() {
-                _selectedTafsirId = val;
-                _tafsir = null;
-              });
-              _loadTafsir();
-            }
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCardFooter(bool isArabic) {
+  Widget _buildCardFooter(bool visible) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
       child: Wrap(
@@ -623,10 +446,10 @@ class _SearchResultCardState extends State<SearchResultCard> {
         children: [
           TextButton.icon(
             onPressed: () {
-              setState(() => _showMore = !_showMore);
-              if (_showMore && _tafsir == null) {
-                _loadTafsir();
-              }
+              setState(() {
+                _openedTafsir = true;
+                _showMore = !_showMore;
+              });
             },
             icon: Icon(
               _showMore ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
@@ -634,39 +457,34 @@ class _SearchResultCardState extends State<SearchResultCard> {
             ),
             label: Text(
               _showMore ? 'search_show_less'.tr() : 'search_show_tafsir'.tr(),
-              style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+              style: const TextStyle(fontFamily: FurqanType.arabicFamily),
             ),
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF10B981),
+              foregroundColor: FurqanColors.emeraldBright,
               textStyle: const TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 13,
+                fontSize: FurqanType.label,
               ),
             ),
           ),
           TextButton.icon(
-            onPressed: () async {
-              final newShow = !sl<Prefs>().showTransliteration;
-              await sl<Prefs>().saveShowTransliteration(newShow);
-              if (mounted) {
-                setState(() {});
-              }
-            },
+            onPressed: () =>
+                context.read<Prefs>().saveShowTransliteration(!visible),
             icon: Icon(
-              sl<Prefs>().showTransliteration
-                  ? Icons.subtitles_off_rounded
-                  : Icons.subtitles_rounded,
+              visible ? Icons.subtitles_off_rounded : Icons.subtitles_rounded,
               size: 20,
             ),
             label: Text(
-              'search_show_transliteration'.tr(),
-              style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+              visible
+                  ? 'search_hide_transliteration'.tr()
+                  : 'search_show_transliteration'.tr(),
+              style: const TextStyle(fontFamily: FurqanType.arabicFamily),
             ),
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF10B981),
+              foregroundColor: FurqanColors.emeraldBright,
               textStyle: const TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 13,
+                fontSize: FurqanType.label,
               ),
             ),
           ),
@@ -676,8 +494,6 @@ class _SearchResultCardState extends State<SearchResultCard> {
   }
 
   Widget _buildTransliterationText() {
-    if (!sl<Prefs>().showTransliteration) return const SizedBox.shrink();
-
     if (_transliterationLoading) {
       return const Padding(
         padding: EdgeInsets.only(top: 8.0),
@@ -687,7 +503,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
             height: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: Color(0xFF10B981),
+              color: FurqanColors.emeraldBright,
             ),
           ),
         ),
@@ -702,7 +518,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Divider(height: 1, color: Colors.black12),
-          const SizedBox(height: 12),
+          const SizedBox(height: FurqanSpace.md),
           Text(
             _transliteration!,
             textAlign: TextAlign.center,

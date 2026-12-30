@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -11,11 +12,13 @@ import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/qibla/data/models/qibla_response.dart';
-import 'package:furqan/features/qibla/data/qibla_compass_math.dart';
-import 'package:furqan/features/qibla/data/qibla_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:furqan/features/qibla/domain/qibla_response.dart';
+import 'package:furqan/features/qibla/domain/qibla_compass_math.dart';
+import 'package:furqan/features/qibla/domain/qibla_direction.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vibration/vibration.dart';
+
+part 'compass_face.dart';
 
 class QiblaScreen extends StatefulWidget {
   const QiblaScreen({super.key});
@@ -83,13 +86,13 @@ class _QiblaScreenState extends State<QiblaScreen>
     });
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final locationService = LocationService(prefs);
-      final qiblaService = QiblaService(prefs);
+      final locationService = context.read<LocationService>();
+      final qiblaService = context.read<QiblaDirection>();
 
       // Get user position from cache/location service
       final position = await locationService.getCurrentLocation();
 
+      if (!mounted) return;
       if (position == null) {
         setState(() {
           _error = 'qibla_location_required'.tr();
@@ -104,6 +107,7 @@ class _QiblaScreenState extends State<QiblaScreen>
         longitude: position.longitude,
       );
 
+      if (!mounted) return;
       if (qiblaData == null) {
         setState(() {
           _error = 'qibla_fetch_error'.tr();
@@ -127,6 +131,7 @@ class _QiblaScreenState extends State<QiblaScreen>
       // Start listening to compass
       _startCompass();
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = e.toString();
         _isLoading = false;
@@ -238,8 +243,8 @@ class _QiblaScreenState extends State<QiblaScreen>
                         ? 18
                         : responsive.fontSize(24),
                     fontWeight: FontWeight.bold,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
+                    color: isDark ? Colors.white : FurqanColors.night,
                   ),
                 ),
                 Text(
@@ -248,7 +253,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                     fontSize: responsive.isLandscape
                         ? 11
                         : responsive.fontSize(13),
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     color: isDark ? Colors.grey[400] : Colors.grey[600],
                   ),
                 ),
@@ -270,7 +275,7 @@ class _QiblaScreenState extends State<QiblaScreen>
             height: responsive.sp(60),
             child: const CircularProgressIndicator(
               strokeWidth: 3,
-              color: Color(0xFF10B981),
+              color: FurqanColors.emeraldBright,
             ),
           ),
           VGap(responsive.sp(24)),
@@ -311,7 +316,7 @@ class _QiblaScreenState extends State<QiblaScreen>
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: responsive.fontSize(16),
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
                 color: isDark ? Colors.white : Colors.black87,
               ),
             ),
@@ -322,11 +327,11 @@ class _QiblaScreenState extends State<QiblaScreen>
               label: Text(
                 'common_retry'.tr(),
                 style: TextStyle(
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                 ),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF059669),
+                backgroundColor: FurqanColors.emerald,
                 foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(
                   horizontal: responsive.sp(32),
@@ -397,7 +402,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                 ),
               ),
             ),
-            const SizedBox(width: 24),
+            const SizedBox(width: FurqanSpace.xl),
             // Right Column: Details (Status, Cards)
             Expanded(
               flex: 6,
@@ -474,7 +479,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                   : 'Low compass accuracy: move your phone in a figure-8 motion to calibrate',
               style: TextStyle(
                 fontSize: responsive.fontSize(12),
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
                 color: isDark ? Colors.amber.shade200 : Colors.amber.shade900,
               ),
             ),
@@ -502,7 +507,7 @@ class _QiblaScreenState extends State<QiblaScreen>
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: _isFacingQibla
-                    ? [const Color(0xFF059669), const Color(0xFF10B981)]
+                    ? [FurqanColors.emerald, FurqanColors.emeraldBright]
                     : [const Color(0xFFF59E0B), const Color(0xFFFBBF24)],
               ),
               borderRadius: BorderRadius.circular(
@@ -511,7 +516,7 @@ class _QiblaScreenState extends State<QiblaScreen>
               boxShadow: [
                 BoxShadow(
                   color: _isFacingQibla
-                      ? const Color(0xFF10B981).withValues(alpha: 0.4)
+                      ? FurqanColors.emeraldBright.withValues(alpha: 0.4)
                       : const Color(0xFFF59E0B).withValues(alpha: 0.4),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
@@ -538,7 +543,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                         ? 13
                         : responsive.fontSize(16),
                     fontWeight: FontWeight.bold,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     color: Colors.white,
                   ),
                 ),
@@ -547,190 +552,6 @@ class _QiblaScreenState extends State<QiblaScreen>
           ),
         );
       },
-    );
-  }
-
-  Widget _buildCompass(bool isDark, Responsive responsive, double size) {
-    final heading = _heading ?? 0;
-    final qiblaDirection = _qiblaData?.direction ?? 0;
-
-    // Calculate the rotation needed for the Qibla indicator
-    // The compass needle should point to Qibla considering current heading
-    final qiblaRotation = (qiblaDirection - heading) * (math.pi / 180);
-
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: isDark
-              ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
-              : [Colors.white, Colors.grey.shade100],
-        ),
-        border: Border.all(
-          color: _isFacingQibla
-              ? const Color(0xFF10B981)
-              : isDark
-              ? Colors.white.withValues(alpha: 0.2)
-              : Colors.grey.shade300,
-          width: 4,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: _isFacingQibla
-                ? const Color(0xFF10B981).withValues(alpha: 0.3)
-                : Colors.black.withValues(alpha: 0.2),
-            blurRadius: 30,
-            spreadRadius: 5,
-          ),
-        ],
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Compass markings
-          _buildCompassMarkings(isDark, responsive, size),
-
-          // Compass rose (rotates with heading)
-          Transform.rotate(
-            angle: -heading * (math.pi / 180),
-            child: _buildCompassRose(isDark, responsive, size),
-          ),
-
-          // Qibla direction indicator
-          Transform.rotate(
-            angle: qiblaRotation,
-            child: _buildQiblaIndicator(responsive, size),
-          ),
-
-          // Center decoration
-          _buildCenterDecoration(isDark, responsive),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCompassMarkings(
-    bool isDark,
-    Responsive responsive,
-    double size,
-  ) {
-    return CustomPaint(
-      size: Size(size - 20, size - 20),
-      painter: CompassMarkingsPainter(isDark: isDark),
-    );
-  }
-
-  Widget _buildCompassRose(bool isDark, Responsive responsive, double size) {
-    final directions = ['N', 'E', 'S', 'W'];
-    final arabicDirections = ['ش', 'شر', 'ج', 'غ'];
-    final isArabic = context.locale.languageCode == 'ar';
-
-    return SizedBox(
-      width: size - 40,
-      height: size - 40,
-      child: Stack(
-        alignment: Alignment.center,
-        children: List.generate(4, (index) {
-          final angle = index * 90 * (math.pi / 180);
-          final radius = (size - 80) / 2;
-          final x = radius * math.sin(angle);
-          final y = -radius * math.cos(angle);
-
-          return Positioned(
-            left: (size - 40) / 2 + x - 15,
-            top: (size - 40) / 2 + y - 12,
-            child: Text(
-              isArabic ? arabicDirections[index] : directions[index],
-              style: TextStyle(
-                fontSize: responsive.isLandscape ? 12 : responsive.fontSize(16),
-                fontWeight: FontWeight.bold,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                color: index == 0
-                    ? Colors.red
-                    : isDark
-                    ? Colors.white70
-                    : Colors.black54,
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  Widget _buildQiblaIndicator(Responsive responsive, double size) {
-    return Container(
-      width: size - 60,
-      height: size - 60,
-      alignment: Alignment.topCenter,
-      child: Column(
-        children: [
-          Container(
-            padding: EdgeInsets.all(
-              responsive.isLandscape ? 4 : responsive.sp(8),
-            ),
-            decoration: BoxDecoration(
-              color: const Color(0xFF10B981),
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.5),
-                  blurRadius: 10,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
-            child: Icon(
-              FlutterIslamicIcons.mosque,
-              color: Colors.white,
-              size: responsive.isLandscape ? 14 : responsive.iconSize(20),
-            ),
-          ),
-          Container(
-            width: 3,
-            height: responsive.isLandscape ? 20 : responsive.sp(40),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  const Color(0xFF10B981),
-                  const Color(0xFF10B981).withValues(alpha: 0),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCenterDecoration(bool isDark, Responsive responsive) {
-    return Container(
-      width: responsive.isLandscape ? 30 : responsive.sp(50),
-      height: responsive.isLandscape ? 30 : responsive.sp(50),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF059669), Color(0xFF10B981)],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.4),
-            blurRadius: 15,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      child: Icon(
-        Icons.navigation_rounded,
-        color: Colors.white,
-        size: responsive.isLandscape ? 16 : responsive.iconSize(24),
-      ),
     );
   }
 
@@ -745,7 +566,7 @@ class _QiblaScreenState extends State<QiblaScreen>
       padding: EdgeInsets.all(isLandscape ? 12 : responsive.sp(16)),
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF1E293B).withValues(alpha: 0.8)
+            ? FurqanColors.nightRaised.withValues(alpha: 0.8)
             : Colors.white,
         borderRadius: BorderRadius.circular(
           responsive.radius(isLandscape ? 12 : 16),
@@ -768,14 +589,14 @@ class _QiblaScreenState extends State<QiblaScreen>
           Container(
             padding: EdgeInsets.all(isLandscape ? 8 : responsive.sp(10)),
             decoration: BoxDecoration(
-              color: const Color(0xFF10B981).withValues(alpha: 0.1),
+              color: FurqanColors.emeraldBright.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(
                 responsive.radius(isLandscape ? 8 : 10),
               ),
             ),
             child: Icon(
               Icons.location_on_rounded,
-              color: const Color(0xFF10B981),
+              color: FurqanColors.emeraldBright,
               size: isLandscape ? 18 : responsive.iconSize(22),
             ),
           ),
@@ -788,7 +609,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                   'qibla_distance_to_kaaba'.tr(),
                   style: TextStyle(
                     fontSize: isLandscape ? 10 : responsive.fontSize(12),
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     color: isDark ? Colors.grey[400] : Colors.grey[600],
                   ),
                 ),
@@ -805,8 +626,8 @@ class _QiblaScreenState extends State<QiblaScreen>
                   style: TextStyle(
                     fontSize: isLandscape ? 14 : responsive.fontSize(16),
                     fontWeight: FontWeight.bold,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
+                    color: isDark ? Colors.white : FurqanColors.night,
                   ),
                 ),
               ],
@@ -838,8 +659,8 @@ class _QiblaScreenState extends State<QiblaScreen>
     if (diff.abs() < 5) {
       message = 'qibla_perfect_direction'.tr();
       icon = Icons.check_circle_rounded;
-      color = const Color(0xFF10B981);
-      bgColor = const Color(0xFF10B981).withValues(alpha: 0.1);
+      color = FurqanColors.emeraldBright;
+      bgColor = FurqanColors.emeraldBright.withValues(alpha: 0.1);
     } else if (diff > 0) {
       message = 'qibla_turn_right'.tr();
       icon = Icons.turn_right_rounded;
@@ -856,7 +677,7 @@ class _QiblaScreenState extends State<QiblaScreen>
       padding: EdgeInsets.all(isLandscape ? 12 : responsive.sp(16)),
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF1E293B).withValues(alpha: 0.8)
+            ? FurqanColors.nightRaised.withValues(alpha: 0.8)
             : Colors.white,
         borderRadius: BorderRadius.circular(
           responsive.radius(isLandscape ? 12 : 16),
@@ -899,7 +720,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                   'qibla_direction_from_north'.tr(),
                   style: TextStyle(
                     fontSize: isLandscape ? 10 : responsive.fontSize(12),
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     color: isDark ? Colors.grey[400] : Colors.grey[600],
                   ),
                 ),
@@ -908,7 +729,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                   style: TextStyle(
                     fontSize: isLandscape ? 14 : responsive.fontSize(16),
                     fontWeight: FontWeight.bold,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     color: color,
                   ),
                 ),

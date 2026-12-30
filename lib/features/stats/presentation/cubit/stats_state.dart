@@ -1,8 +1,7 @@
-import 'package:furqan/features/stats/data/enums/stats_enums.dart';
-import 'package:furqan/features/stats/data/models/monthly_stats.dart';
-import 'package:furqan/features/stats/data/models/weekly_stats.dart';
-import 'package:furqan/features/home/data/models/today_stats.dart';
-import 'package:furqan/data/local/databases/app_data_base.dart';
+import 'package:furqan/features/stats/domain/stats_enums.dart';
+import 'package:furqan/features/stats/domain/entities/monthly_stats.dart';
+import 'package:furqan/features/stats/domain/entities/weekly_stats.dart';
+import 'package:furqan/features/home/domain/entities/today_stats.dart';
 
 class StatsState {
   final bool isLoading;
@@ -13,7 +12,7 @@ class StatsState {
   final List<WeeklyStatPoint> weeklyStats;
   final DateTime? selectedDate;
   final TodayStats? dateStats;
-  final List<AchievementEntry> newAchievements;
+  final bool hasNewAchievements;
   final String? error;
 
   const StatsState({
@@ -25,7 +24,7 @@ class StatsState {
     this.weeklyStats = const [],
     this.selectedDate,
     this.dateStats,
-    this.newAchievements = const [],
+    this.hasNewAchievements = false,
     this.error,
   });
 
@@ -46,7 +45,7 @@ class StatsState {
     List<WeeklyStatPoint>? weeklyStats,
     DateTime? selectedDate,
     TodayStats? dateStats,
-    List<AchievementEntry>? newAchievements,
+    bool? hasNewAchievements,
     String? error,
   }) {
     return StatsState(
@@ -58,7 +57,7 @@ class StatsState {
       weeklyStats: weeklyStats ?? this.weeklyStats,
       selectedDate: selectedDate ?? this.selectedDate,
       dateStats: dateStats ?? this.dateStats,
-      newAchievements: newAchievements ?? this.newAchievements,
+      hasNewAchievements: hasNewAchievements ?? this.hasNewAchievements,
       error: error,
     );
   }

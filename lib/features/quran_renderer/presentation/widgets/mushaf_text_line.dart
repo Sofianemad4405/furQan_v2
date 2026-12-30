@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:furqan/features/quran_renderer/data/mushaf_layout.dart';
+import 'package:furqan/features/quran_renderer/rendering/mushaf_layout.dart';
 
 /// How a verse on the page is marked.
 enum AyahMark { none, highlighted, pressed, bookmarked }

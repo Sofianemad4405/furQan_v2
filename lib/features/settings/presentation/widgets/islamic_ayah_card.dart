@@ -1,7 +1,8 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/features/settings/data/models/liked_ayah_display.dart';
+import 'package:furqan/features/settings/domain/liked_ayah_display.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 
 class IslamicAyahCard extends StatelessWidget {
@@ -26,7 +27,7 @@ class IslamicAyahCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FurqanRadius.md),
         child: BackdropFilter(
           filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
@@ -37,7 +38,7 @@ class IslamicAyahCard extends StatelessWidget {
                       end: Alignment.bottomRight,
                       colors: [
                         const Color(0xFF6366F1).withValues(alpha: 0.15),
-                        const Color(0xFF0F172A).withValues(alpha: 0.6),
+                        FurqanColors.night.withValues(alpha: 0.6),
                       ],
                     )
                   : LinearGradient(
@@ -76,7 +77,7 @@ class IslamicAyahCard extends StatelessWidget {
                 child: const Icon(
                   Icons.brightness_1,
                   size: 100,
-                  color: Color(0xFF10B981),
+                  color: FurqanColors.emeraldBright,
                 ),
               ),
             ),
@@ -88,7 +89,7 @@ class IslamicAyahCard extends StatelessWidget {
                 child: const Icon(
                   Icons.auto_awesome,
                   size: 80,
-                  color: Color(0xFFD4AF37),
+                  color: FurqanColors.gold,
                 ),
               ),
             ),
@@ -112,7 +113,7 @@ class IslamicAyahCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF10B981), Color(0xFF059669)],
+                              colors: [FurqanColors.emeraldBright, FurqanColors.emerald],
                             ),
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [
@@ -140,11 +141,11 @@ class IslamicAyahCard extends StatelessWidget {
                                       ? "${ayah.surahNameAr} • ${localizeNumber(ayah.verseNumber, context)}"
                                       : "${ayah.surahName} • ${ayah.verseNumber}",
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: FurqanType.caption,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
                                     fontFamily: isArabic
-                                        ? 'IBM Plex Sans Arabic'
+                                        ? FurqanType.arabicFamily
                                         : null,
                                   ),
                                   overflow: TextOverflow.ellipsis,
@@ -169,7 +170,7 @@ class IslamicAyahCard extends StatelessWidget {
                                     ? const Color(
                                         0xFFD4AF37,
                                       ).withValues(alpha: 0.6)
-                                    : const Color(0xFFD4AF37),
+                                    : FurqanColors.gold,
                                 width: 2,
                               ),
                             ),
@@ -177,24 +178,24 @@ class IslamicAyahCard extends StatelessWidget {
                               child: Text(
                                 localizeNumber(ayah.verseNumber, context),
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: FurqanType.caption,
                                   fontWeight: FontWeight.bold,
                                   fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
+                                      ? FurqanType.arabicFamily
                                       : null,
                                   color: isDark
-                                      ? const Color(0xFFD4AF37)
+                                      ? FurqanColors.gold
                                       : const Color(0xFFB8860B),
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: FurqanSpace.sm),
                           // Delete button
                           GestureDetector(
                             onTap: onUnlike,
                             child: Container(
-                              padding: const EdgeInsets.all(8),
+                              padding: const EdgeInsets.all(FurqanSpace.sm),
                               decoration: BoxDecoration(
                                 color: Colors.red.withValues(alpha: 0.15),
                                 shape: BoxShape.circle,
@@ -229,11 +230,11 @@ class IslamicAyahCard extends StatelessWidget {
                         color: isDark
                             ? Colors.black.withValues(alpha: 0.2)
                             : Colors.white.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(FurqanRadius.lg),
                         border: Border.all(
                           color: isDark
-                              ? const Color(0xFFD4AF37).withValues(alpha: 0.2)
-                              : const Color(0xFFD4AF37).withValues(alpha: 0.3),
+                              ? FurqanColors.gold.withValues(alpha: 0.2)
+                              : FurqanColors.gold.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Column(
@@ -243,7 +244,7 @@ class IslamicAyahCard extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               _buildOrnament(isDark),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: FurqanSpace.md),
                               Icon(
                                 Icons.star,
                                 size: 8,
@@ -251,13 +252,13 @@ class IslamicAyahCard extends StatelessWidget {
                                     ? const Color(
                                         0xFFD4AF37,
                                       ).withValues(alpha: 0.6)
-                                    : const Color(0xFFD4AF37),
+                                    : FurqanColors.gold,
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: FurqanSpace.md),
                               _buildOrnament(isDark, flip: true),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: FurqanSpace.lg),
                           Text(
                             ayah.text,
                             textAlign: TextAlign.center,
@@ -279,13 +280,13 @@ class IslamicAyahCard extends StatelessWidget {
                                   : null,
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: FurqanSpace.lg),
                           // Bottom ornament
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               _buildOrnament(isDark),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: FurqanSpace.md),
                               Icon(
                                 Icons.star,
                                 size: 8,
@@ -293,9 +294,9 @@ class IslamicAyahCard extends StatelessWidget {
                                     ? const Color(
                                         0xFFD4AF37,
                                       ).withValues(alpha: 0.6)
-                                    : const Color(0xFFD4AF37),
+                                    : FurqanColors.gold,
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: FurqanSpace.md),
                               _buildOrnament(isDark, flip: true),
                             ],
                           ),
@@ -306,16 +307,16 @@ class IslamicAyahCard extends StatelessWidget {
 
                   // Translation section (expandable)
                   if (ayah.isExpanded) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: FurqanSpace.lg),
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(FurqanSpace.lg),
                       decoration: BoxDecoration(
                         color: isDark
-                            ? const Color(0xFF10B981).withValues(alpha: 0.1)
-                            : const Color(0xFF10B981).withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(12),
+                            ? FurqanColors.emeraldBright.withValues(alpha: 0.1)
+                            : FurqanColors.emeraldBright.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(FurqanRadius.md),
                         border: Border.all(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                          color: FurqanColors.emeraldBright.withValues(alpha: 0.2),
                         ),
                       ),
                       child: Column(
@@ -327,26 +328,26 @@ class IslamicAyahCard extends StatelessWidget {
                                 Icons.translate_rounded,
                                 size: 16,
                                 color: isDark
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFF059669),
+                                    ? FurqanColors.emeraldBright
+                                    : FurqanColors.emerald,
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: FurqanSpace.sm),
                               Text(
                                 "quran_translation".tr(),
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: FurqanType.caption,
                                   fontWeight: FontWeight.bold,
                                   fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
+                                      ? FurqanType.arabicFamily
                                       : null,
                                   color: isDark
-                                      ? const Color(0xFF10B981)
-                                      : const Color(0xFF059669),
+                                      ? FurqanColors.emeraldBright
+                                      : FurqanColors.emerald,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: FurqanSpace.md),
                           Text(
                             ayah.translation,
                             style: TextStyle(
@@ -362,7 +363,7 @@ class IslamicAyahCard extends StatelessWidget {
                     ),
                   ],
 
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FurqanSpace.md),
 
                   // Expand/Collapse button
                   GestureDetector(
@@ -387,15 +388,15 @@ class IslamicAyahCard extends StatelessWidget {
                                 ? "settings_hide_translation".tr()
                                 : "settings_show_translation".tr(),
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: FurqanType.caption,
                               fontWeight: FontWeight.w600,
                               fontFamily: isArabic
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : null,
                               color: isDark ? Colors.white60 : Colors.black45,
                             ),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: FurqanSpace.xs),
                           Icon(
                             ayah.isExpanded
                                 ? Icons.keyboard_arrow_up_rounded
@@ -432,11 +433,11 @@ class IslamicAyahCard extends StatelessWidget {
             gradient: LinearGradient(
               colors: [
                 isDark
-                    ? const Color(0xFFD4AF37).withValues(alpha: 0.6)
-                    : const Color(0xFFD4AF37),
+                    ? FurqanColors.gold.withValues(alpha: 0.6)
+                    : FurqanColors.gold,
                 isDark
-                    ? const Color(0xFFD4AF37).withValues(alpha: 0.1)
-                    : const Color(0xFFD4AF37).withValues(alpha: 0.2),
+                    ? FurqanColors.gold.withValues(alpha: 0.1)
+                    : FurqanColors.gold.withValues(alpha: 0.2),
               ],
             ),
             borderRadius: BorderRadius.circular(2),

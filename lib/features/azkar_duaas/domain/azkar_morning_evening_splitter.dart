@@ -1,4 +1,4 @@
-import 'package:furqan/features/azkar_duaas/data/models/zikr_item_model.dart';
+import 'package:furqan/features/azkar_duaas/domain/entities/zikr_item_entity.dart';
 
 /// Splits the combined Hisn al-Muslim Morning & Evening Azkar category (ID 27)
 /// into distinct Morning (ID 271) and Evening (ID 272) lists with authentic
@@ -9,7 +9,9 @@ class MorningEveningAzkarSplitter {
   static const int eveningCategoryId = 272;
   static const int sleepCategoryId = 28;
 
-  static final RegExp _arabicDiacritics = RegExp(r'[\u064B-\u065F\u0670\u0640]');
+  static final RegExp _arabicDiacritics = RegExp(
+    r'[\u064B-\u065F\u0670\u0640]',
+  );
   static final RegExp _eveningFootnoteBrackets = RegExp(
     r'\s*\[\s*وإذا\s+أمسى[^\]]*\]',
   );
@@ -31,11 +33,11 @@ class MorningEveningAzkarSplitter {
   };
 
   /// Splits [combined] into separate morning and evening lists.
-  static ({List<ZikrItemModel> morning, List<ZikrItemModel> evening}) split(
-    List<ZikrItemModel> combined,
+  static ({List<ZikrItemEntity> morning, List<ZikrItemEntity> evening}) split(
+    List<ZikrItemEntity> combined,
   ) {
-    final morning = <ZikrItemModel>[];
-    final evening = <ZikrItemModel>[];
+    final morning = <ZikrItemEntity>[];
+    final evening = <ZikrItemEntity>[];
 
     for (final z in combined) {
       final isMorningOnly = _isMorningOnly(z);
@@ -57,13 +59,13 @@ class MorningEveningAzkarSplitter {
   static String normalizeArabic(String input) =>
       input.replaceAll(_arabicDiacritics, '').trim();
 
-  static bool _isMorningOnly(ZikrItemModel z) {
+  static bool _isMorningOnly(ZikrItemEntity z) {
     if (morningOnlyIds.contains(z.id)) return true;
     final norm = normalizeArabic(z.arabicText);
     return norm.contains('إذا أصبح') && !norm.contains('أمسى');
   }
 
-  static bool _isEveningOnly(ZikrItemModel z) {
+  static bool _isEveningOnly(ZikrItemEntity z) {
     if (eveningOnlyIds.contains(z.id)) return true;
     final norm = normalizeArabic(z.arabicText);
     return norm.contains('إذا أمسى') &&
@@ -71,12 +73,12 @@ class MorningEveningAzkarSplitter {
         !norm.contains('أصبح');
   }
 
-  static ZikrItemModel _forMorning(ZikrItemModel z) {
+  static ZikrItemEntity _forMorning(ZikrItemEntity z) {
     final cleanedArabic = z.arabicText
         .replaceAll(_eveningFootnoteBrackets, '')
         .trim();
     if (cleanedArabic == z.arabicText) return z;
-    return ZikrItemModel(
+    return ZikrItemEntity(
       id: z.id,
       arabicText: cleanedArabic,
       translatedText: z.translatedText,
@@ -119,11 +121,11 @@ class MorningEveningAzkarSplitter {
     return override;
   }
 
-  static ZikrItemModel _forEvening(ZikrItemModel z) {
+  static ZikrItemEntity _forEvening(ZikrItemEntity z) {
     final eveningArabic = _eveningArabicOverrides[z.id];
     if (eveningArabic == null) return z;
 
-    return ZikrItemModel(
+    return ZikrItemEntity(
       id: z.id,
       arabicText: eveningArabic,
       translatedText: _englishOrOriginal(

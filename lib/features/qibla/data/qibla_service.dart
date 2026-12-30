@@ -1,15 +1,16 @@
+import 'package:furqan/features/qibla/domain/qibla_direction.dart';
 import 'dart:developer';
 import 'dart:math' as math;
 
-import 'package:furqan/features/qibla/data/models/qibla_response.dart';
-import 'package:furqan/features/qibla/data/qibla_compass_math.dart';
+import 'package:furqan/features/qibla/domain/qibla_response.dart';
+import 'package:furqan/features/qibla/domain/qibla_compass_math.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Kaaba coordinates
 const double kKaabaLatitude = kKaabaLat;
 const double kKaabaLongitude = kKaabaLon;
 
-class QiblaService {
+class QiblaService implements QiblaDirection {
   static const String _cacheKeyDirection = 'cached_qibla_direction';
   static const String _cacheKeyLat = 'cached_qibla_lat';
   static const String _cacheKeyLon = 'cached_qibla_lon';
@@ -20,6 +21,7 @@ class QiblaService {
 
   /// Computes the exact great-circle Qibla bearing locally from [latitude] and
   /// [longitude]. Deterministic, offline, and identical across screen re-entries.
+  @override
   Future<QiblaData?> getQiblaDirection({
     required double latitude,
     required double longitude,
@@ -43,6 +45,7 @@ class QiblaService {
   }
 
   /// Calculate distance to Kaaba in kilometers using the Haversine formula.
+  @override
   double calculateDistanceToKaaba(double latitude, double longitude) {
     const double earthRadius = 6371; // km
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:furqan/features/qibla/data/qibla_compass_math.dart';
+import 'package:furqan/features/qibla/domain/qibla_compass_math.dart';
 
 void main() {
   group('QiblaCompassMath', () {

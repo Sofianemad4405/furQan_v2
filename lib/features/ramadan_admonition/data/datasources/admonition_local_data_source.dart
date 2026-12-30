@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
-import 'package:furqan/features/ramadan_admonition/data/models/ramadan_admonition_model.dart';
+import 'package:furqan/features/ramadan_admonition/domain/ramadan_admonition_model.dart';
 
 /// Data source for loading Ramadan daily admonitions from local JSON
 class AdmonitionLocalDataSource {

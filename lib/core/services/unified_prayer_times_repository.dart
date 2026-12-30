@@ -1,3 +1,5 @@
+import 'prayer_schedule_source.dart';
+import 'prayer_notification_planner.dart';
 import 'dart:developer';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/entities/prayer_status_entity.dart';
@@ -17,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - User preference persistence
 class UnifiedPrayerTimesRepository {
   final SharedPreferences _prefs;
+  late final _schedule = PrayerScheduleSource(_prefs);
   late final OfflinePrayerTimesService _offlineService;
 
   UnifiedPrayerTimesRepository(this._prefs) {
@@ -37,16 +40,8 @@ class UnifiedPrayerTimesRepository {
     final targetDate = date ?? DateTime.now();
 
     // Try to get country code from coordinates if not provided
-    String? detectedCountry = countryCode;
-    if (detectedCountry == null) {
-      detectedCountry = await _detectCountryFromCoordinates(
-        latitude,
-        longitude,
-      );
-      if (detectedCountry != null) {
-        await _offlineService.setUserCountry(detectedCountry);
-      }
-    }
+    final detectedCountry =
+        countryCode ?? await _detectCountryFromCoordinates(latitude, longitude);
 
     // Calculate prayer times offline
     final offlineTimes = _offlineService.getPrayerTimes(
@@ -60,8 +55,31 @@ class UnifiedPrayerTimesRepository {
       '✅ Offline prayer times: Fajr=${offlineTimes.fajr}, Dhuhr=${offlineTimes.dhuhr}, Asr=${offlineTimes.asr}, Maghrib=${offlineTimes.maghrib}, Isha=${offlineTimes.isha}',
     );
 
-    // Convert to PrayerResponseEntity for compatibility with existing code
-    return _convertToEntity(offlineTimes);
+    // Use the selected city, including previews. Never recalculate on timer ticks.
+    final tomorrow = DateTime(
+      targetDate.year,
+      targetDate.month,
+      targetDate.day + 1,
+    );
+    final next = _offlineService.getPrayerTimes(
+      latitude: latitude,
+      longitude: longitude,
+      date: tomorrow,
+      countryCode: detectedCountry,
+    );
+    return _convertToEntity(
+      offlineTimes,
+      detectedCountry,
+      PrayerNotificationPlanner.parsePrayerTime(tomorrow, next.fajr),
+    );
+  }
+
+  /// Only confirmed locations may change the method used by offline alerts.
+  Future<void> saveScheduleCountry(PrayerResponseEntity response) async {
+    final country = response.countryCode;
+    if (country != null && country.isNotEmpty) {
+      await _offlineService.setUserCountry(country);
+    }
   }
 
   /// Detect country from coordinates using reverse geocoding
@@ -88,11 +106,16 @@ class UnifiedPrayerTimesRepository {
   }
 
   /// Convert OfflinePrayerTimes to PrayerResponseEntity
-  PrayerResponseEntity _convertToEntity(OfflinePrayerTimes times) {
+  PrayerResponseEntity _convertToEntity(
+    OfflinePrayerTimes times,
+    String? countryCode,
+    DateTime? nextFajr,
+  ) {
     final hijri = gregorianToHijri(times.date);
     return PrayerResponseEntity(
       timings: TimingsEntity(
         fajr: times.fajr,
+        nextFajr: nextFajr,
         sunrise: times.sunrise,
         dhuhr: times.dhuhr,
         asr: times.asr,
@@ -116,26 +139,18 @@ class UnifiedPrayerTimesRepository {
         hijriYear: hijri['year'].toString(),
       ),
       timezone: times.timezone,
+      countryCode: countryCode,
     );
   }
 
-  /// Convert Gregorian date to Hijri date using Umm al-Qura algorithm approximation
+  /// Convert a civil date to the approximate tabular Hijri calendar.
   static Map<String, int> gregorianToHijri(DateTime date) {
-    // Julian Day Number calculation
-    final y = date.year;
-    final m = date.month;
-    final d = date.day;
-
-    int jd;
-    if (m <= 2) {
-      jd = ((365.25 * (y - 1)) + (30.6001 * (m + 13)) + d + 1720995).floor();
-    } else {
-      jd = ((365.25 * y) + (30.6001 * (m + 1)) + d + 1720995).floor();
-    }
-
-    // Gregorian correction
-    final a = (y / 100).floor();
-    jd = jd + 2 - a + (a / 4).floor();
+    // The Unix epoch is Julian day 2440588. Count calendar days in UTC so
+    // daylight saving changes cannot shift the day or repeat a month boundary.
+    final midnight = DateTime.utc(date.year, date.month, date.day);
+    final jd =
+        2440588 +
+        midnight.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
 
     // Hijri calculation
     final l = jd - 1948440 + 10632;
@@ -327,40 +342,28 @@ class UnifiedPrayerTimesRepository {
     TimingsEntity timings,
     DateTime now,
   ) {
-    String getCustom(String key, String def) =>
-        _prefs.getString('custom_time_$key') ?? def;
+    final nextFajr = timings.nextFajr;
+    DateTime? calculatedFajr(DateTime date) {
+      if (nextFajr == null || _prefs.containsKey('custom_time_prayer_fajr')) {
+        return null;
+      }
+      return nextFajr.year == date.year &&
+              nextFajr.month == date.month &&
+              nextFajr.day == date.day
+          ? nextFajr
+          : null;
+    }
 
-    final fajrTime = getCustom('prayer_fajr', timings.fajr);
-    final dhuhrKey = DateTime.now().weekday == DateTime.friday
-        ? 'prayer_jumuah'
-        : 'prayer_dhuhr';
-    final dhuhrTime = getCustom(dhuhrKey, timings.dhuhr);
-    final asrTime = getCustom('prayer_asr', timings.asr);
-    final maghribTime = getCustom('prayer_maghrib', timings.maghrib);
-    final ishaTime = getCustom('prayer_isha', timings.isha);
-
-    final prayers = [
-      {'key': 'prayer_fajr', 'time': fajrTime, 'name': 'Fajr'},
-      {'key': dhuhrKey, 'time': dhuhrTime, 'name': 'Dhuhr'},
-      {'key': 'prayer_asr', 'time': asrTime, 'name': 'Asr'},
-      {'key': 'prayer_maghrib', 'time': maghribTime, 'name': 'Maghrib'},
-      {'key': 'prayer_isha', 'time': ishaTime, 'name': 'Isha'},
-    ];
-
-    for (final prayer in prayers) {
-      final timeStr = prayer['time'] as String;
-      // Extract just the "HH:mm" part to protect against invalid formats
-      final cleanTimeStr = timeStr.split(' ').first.split('(').first.trim();
-      final timeParts = cleanTimeStr.split(':');
-      final prayerTime = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        int.parse(timeParts[0]),
-        int.parse(timeParts[1]),
-      );
-
-      final prayerName = prayer['name'] as String;
+    final day = _schedule.day(now, supplied: timings.schedule);
+    for (final (name, time) in day.prayers) {
+      final prayerTime =
+          (name == 'fajr' ? calculatedFajr(now) : null) ??
+          PrayerNotificationPlanner.parsePrayerTime(now, time);
+      if (prayerTime == null) continue;
+      final key = name == 'dhuhr' && now.weekday == DateTime.friday
+          ? 'prayer_jumuah'
+          : 'prayer_$name';
+      final prayerName = name[0].toUpperCase() + name.substring(1);
       final delay = iqamaDelays[prayerName] ?? 0;
       final iqamaTime = prayerTime.add(Duration(minutes: delay));
 
@@ -368,10 +371,10 @@ class UnifiedPrayerTimesRepository {
       if (now.isAfter(prayerTime) && now.isBefore(iqamaTime)) {
         return PrayerStatusEntity(
           type: PrayerStatusType.iqama,
-          prayerNameKey: prayer['key'] as String,
+          prayerNameKey: key,
           targetTime: iqamaTime,
           remaining: iqamaTime.difference(now),
-          nextPrayerNameKey: prayer['key'] as String,
+          nextPrayerNameKey: key,
         );
       }
 
@@ -379,25 +382,21 @@ class UnifiedPrayerTimesRepository {
       if (prayerTime.isAfter(now)) {
         return PrayerStatusEntity(
           type: PrayerStatusType.nextPrayer,
-          prayerNameKey: prayer['key'] as String,
+          prayerNameKey: key,
           targetTime: prayerTime,
           remaining: prayerTime.difference(now),
-          nextPrayerNameKey: prayer['key'] as String,
+          nextPrayerNameKey: key,
         );
       }
     }
 
     // If no prayer left today, show tomorrow's Fajr
-    final nextFajrTime = getCustom('prayer_fajr', timings.fajr);
-    final cleanFajrStr = nextFajrTime.split(' ').first.split('(').first.trim();
-    final fajrParts = cleanFajrStr.split(':');
-    final tomorrowFajr = DateTime(
-      now.year,
-      now.month,
-      now.day + 1,
-      int.parse(fajrParts[0]),
-      int.parse(fajrParts[1]),
-    );
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final tomorrowFajr =
+        calculatedFajr(tomorrow) ??
+        PrayerNotificationPlanner.parsePrayerTime(tomorrow, day.fajr) ??
+        PrayerNotificationPlanner.parsePrayerTime(tomorrow, timings.fajr);
+    if (tomorrowFajr == null) throw const FormatException('Invalid Fajr time');
 
     return PrayerStatusEntity(
       type: PrayerStatusType.nextPrayer,

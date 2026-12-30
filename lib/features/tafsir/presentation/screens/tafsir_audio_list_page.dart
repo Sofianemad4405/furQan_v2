@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
@@ -56,7 +57,7 @@ class TafsirAudioListPage extends StatelessWidget {
               color: isDark ? Colors.white : Colors.black,
             ),
           ),
-          const Gap(12),
+          const Gap(FurqanSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +68,7 @@ class TafsirAudioListPage extends StatelessWidget {
                     fontFamily: 'Amiri',
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF059669),
+                    color: FurqanColors.emerald,
                   ),
                 ),
                 Text(
@@ -107,7 +108,7 @@ class TafsirAudioListPage extends StatelessWidget {
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(FurqanSpace.lg),
         decoration: BoxDecoration(
           color: isDark
               ? Colors.white.withValues(alpha: 0.05)
@@ -123,20 +124,20 @@ class TafsirAudioListPage extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: const Color(0xFF059669).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
+                color: FurqanColors.emerald.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
               ),
               child: Center(
                 child: Text(
                   index.toString(),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF059669),
+                    color: FurqanColors.emerald,
                   ),
                 ),
               ),
             ),
-            const Gap(16),
+            const Gap(FurqanSpace.lg),
             Expanded(
               child: Text(
                 audio.name,
@@ -149,7 +150,7 @@ class TafsirAudioListPage extends StatelessWidget {
             ),
             const Icon(
               Icons.play_circle_fill_rounded,
-              color: Color(0xFF059669),
+              color: FurqanColors.emerald,
               size: 32,
             ),
           ],

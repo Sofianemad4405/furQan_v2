@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -23,10 +24,10 @@ class EditStat extends StatelessWidget {
   Widget build(BuildContext context) {
     final isArabic = context.locale.languageCode == 'ar';
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(FurqanSpace.md),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FurqanRadius.lg),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.1)
@@ -36,19 +37,19 @@ class EditStat extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(FurqanSpace.sm),
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 16, color: color),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
           Text(
             value,
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              fontFamily: isArabic ? FurqanType.arabicFamily : null,
               color: isDark ? Colors.white : Colors.black,
             ),
           ),
@@ -56,7 +57,7 @@ class EditStat extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 10,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              fontFamily: isArabic ? FurqanType.arabicFamily : null,
               color: isDark ? Colors.white54 : Colors.black54,
             ),
           ),

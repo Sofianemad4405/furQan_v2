@@ -48,6 +48,50 @@ void main() {
     },
   );
 
+  test('history is independent of verse data and ranked results stay literal', () async {
+    final db = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    addTearDown(db.close);
+    final history = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    final source = NormalizedSearchDataSource(
+      quranDb: QuranDbDataSource(database: db),
+      historyDb: history,
+    );
+    addTearDown(source.dispose);
+    await source.saveSearchQuery('history');
+    expect(await source.getSearchHistory(), ['history']);
+    await db.execute(
+      'CREATE TABLE "ALL" (SURA_num INTEGER, SURA TEXT, AYA_num INTEGER, AYA TEXT)',
+    );
+    const verses = ['بسم', 'الله بسم', 'بسم الله', 'الله', 'بسم الله'];
+    for (final (index, text) in verses.indexed) {
+      await db.insert('ALL', {'SURA_num': 1, 'AYA_num': index + 1, 'AYA': text});
+    }
+    final results = await Future.wait([
+      source.search(keyword: 'بِسْمِ   اللَّهِ'),
+      source.search(keyword: 'بسم الله', exactSearch: true),
+      source.search(keyword: 'بسم الله', offset: 1, limit: 2),
+      source.search(keyword: '.*'),
+    ]);
+    expect(results[0].data.ayahs.map((a) => a.number), [3, 5, 2, 1, 4]);
+    expect(results[1].data.ayahs.map((a) => a.number), [3, 5]);
+    expect(results[2].data.count, 5);
+    expect(results[2].data.ayahs.map((a) => a.number), [5, 2]);
+    expect(results[3].data.count, 0);
+  });
+
+  test('Arabic normalization folds variants and preserves other characters', () {
+    expect(
+      NormalizedSearchDataSource.normalizeForSearch('  أإآٱ ـَ  ة\nؤئى 😀  '),
+      'اااا ه ويي 😀',
+    );
+  });
+
   group('NormalizedSearchDataSource backed by Quraan.db', () {
     late Database quranDb;
     late Database historyDb;

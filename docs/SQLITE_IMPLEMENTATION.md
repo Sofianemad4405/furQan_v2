@@ -169,7 +169,7 @@ abstract class HomeRepository {
 
 ### UserProgressRepository
 
-**Interface:** `lib/core/user_progress/data/user_progress_repo.dart`
+**Interface:** `lib/core/user_progress/domain/user_progress_repo.dart`
 
 ```dart
 abstract class UserProgressRepository {

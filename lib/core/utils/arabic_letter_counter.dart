@@ -1,4 +1,5 @@
-/// Utility functions for Arabic text processing and Hassanat calculation
+/// Utility functions for Arabic text processing and Hassanat calculation.
+library;
 
 /// Arabic letter Unicode ranges
 /// Basic Arabic letters: U+0621-U+064A

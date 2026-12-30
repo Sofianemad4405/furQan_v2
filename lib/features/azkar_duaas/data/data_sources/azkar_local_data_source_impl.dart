@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_local_data_source.dart';
 import 'package:furqan/features/azkar_duaas/data/models/azkar_category_model.dart';
@@ -7,17 +8,33 @@ import 'package:furqan/features/azkar_duaas/domain/azkar_morning_evening_splitte
 
 /// Implementation of local data source for azkar
 class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
+  final _categories = <String, Future<List<AzkarCategoryModel>>>{};
+
   @override
   Future<List<AzkarCategoryModel>> getAzkarCategories({
     required String locale,
-  }) async {
-    // Determine which JSON file to load based on locale
-    final String fileName = locale == 'ar' ? 'ar_azkar.json' : 'en_azkar.json';
-    final String jsonString = await rootBundle.loadString(
-      'assets/quran/$fileName',
-    );
+  }) {
+    final language = locale == 'ar' ? 'ar' : 'en';
+    return _categories.putIfAbsent(language, () => _load(language));
+  }
 
-    final Map<String, dynamic> jsonMap = json.decode(jsonString);
+  Future<List<AzkarCategoryModel>> _load(String language) async {
+    try {
+      final bytes = await rootBundle.load(
+        'assets/quran/${language}_azkar.json',
+      );
+      return await compute(_parse, (language, bytes));
+    } catch (_) {
+      _categories.remove(language);
+      rethrow;
+    }
+  }
+
+  static List<AzkarCategoryModel> _parse((String, ByteData) input) {
+    final (locale, bytes) = input;
+    final jsonMap =
+        jsonDecode(utf8.decode(Uint8List.sublistView(bytes)))
+            as Map<String, dynamic>;
 
     // The JSON has a single key that contains the array of categories
     // Arabic: "العربية", English: "English"
@@ -47,7 +64,7 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
         title: locale == 'ar' ? 'أذكار الصباح' : 'Morning Azkar',
         audioUrl: original.audioUrl,
         textUrl: original.textUrl,
-        azkar: split.morning,
+        azkar: List.unmodifiable(split.morning.map(ZikrItemModel.fromEntity)),
         itemCount: split.morning.length,
       );
 
@@ -56,7 +73,7 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
         title: locale == 'ar' ? 'أذكار المساء' : 'Evening Azkar',
         audioUrl: original.audioUrl,
         textUrl: original.textUrl,
-        azkar: split.evening,
+        azkar: List.unmodifiable(split.evening.map(ZikrItemModel.fromEntity)),
         itemCount: split.evening.length,
       );
 
@@ -65,7 +82,7 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
       loadedCategories.insert(splitIndex, morningCategory);
     }
 
-    return loadedCategories;
+    return List.unmodifiable(loadedCategories);
   }
 
   @override
@@ -73,6 +90,12 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
     required int categoryId,
     required String locale,
   }) async {
+    // Enrichment is optional. A missing English asset must not hide Arabic items.
+    final english = locale == 'ar'
+        ? getAzkarCategories(
+            locale: 'en',
+          ).catchError((_) => <AzkarCategoryModel>[])
+        : null;
     final categories = await getAzkarCategories(locale: locale);
     final category = categories.firstWhere(
       (c) => c.id == categoryId,
@@ -87,35 +110,29 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
         .whereType<ZikrItemModel>()
         .toList();
 
-    // If we are in Arabic locale, the translations are often empty in ar_azkar.json.
-    // We enrich them from the English version so translations are available in the UI.
-    if (locale == 'ar') {
-      try {
-        final enCategories = await getAzkarCategories(locale: 'en');
-        final enCategory = enCategories.firstWhere((c) => c.id == categoryId);
-        if (enCategory.azkar != null) {
-          final enMap = {
-            for (var z in enCategory.azkar!) z.id: z as ZikrItemModel,
-          };
-          return items.map((arZikr) {
-            final enZikr = enMap[arZikr.id];
-            // If English translation exists and Arabic translation is empty, use English
-            if (enZikr != null && arZikr.translatedText.isEmpty) {
-              return ZikrItemModel(
-                id: arZikr.id,
-                arabicText: arZikr.arabicText,
-                translatedText: enZikr.translatedText,
-                languageArabicTranslatedText:
-                    enZikr.languageArabicTranslatedText,
-                repeatCount: arZikr.repeatCount,
-                audioUrl: arZikr.audioUrl,
-              );
-            }
-            return arZikr;
-          }).toList();
-        }
-      } catch (e) {
-        // Fallback to original items if enrichment fails
+    if (english != null) {
+      final enCategory = (await english)
+          .where((c) => c.id == categoryId)
+          .firstOrNull;
+      if (enCategory?.azkar != null) {
+        final enMap = {
+          for (var z in enCategory!.azkar!) z.id: z as ZikrItemModel,
+        };
+        return items.map((arZikr) {
+          final enZikr = enMap[arZikr.id];
+          // If English translation exists and Arabic translation is empty, use English
+          if (enZikr != null && arZikr.translatedText.isEmpty) {
+            return ZikrItemModel(
+              id: arZikr.id,
+              arabicText: arZikr.arabicText,
+              translatedText: enZikr.translatedText,
+              languageArabicTranslatedText: enZikr.languageArabicTranslatedText,
+              repeatCount: arZikr.repeatCount,
+              audioUrl: arZikr.audioUrl,
+            );
+          }
+          return arZikr;
+        }).toList();
       }
     }
 

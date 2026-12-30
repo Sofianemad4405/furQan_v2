@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
@@ -39,7 +40,7 @@ class DailyHeader extends StatelessWidget {
                 Text(
                   'home_challenges_subtitle'.tr(),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     color: isDark ? Colors.grey : Colors.grey[600],
                   ),
                 ),

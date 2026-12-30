@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -5,7 +6,7 @@ import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/ramadan/data/models/ramadan_section.dart';
+import 'package:furqan/features/ramadan/domain/ramadan_section.dart';
 
 /// A reusable reader screen for displaying sectioned Arabic/English content.
 /// Uses the app's AnimatedBackground, AppBackButton, and glassmorphism theme.
@@ -24,7 +25,7 @@ class SectionReaderScreen extends StatelessWidget {
     final responsive = Responsive(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
 
     return Stack(
       children: [
@@ -39,7 +40,7 @@ class SectionReaderScreen extends StatelessWidget {
               categoryTitle,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontFamily: 'IBM Plex Sans Arabic',
+                fontFamily: FurqanType.arabicFamily,
                 fontSize: responsive.fontSize(18),
                 color: textColor,
               ),
@@ -164,7 +165,7 @@ class _SectionCardState extends State<_SectionCard>
       child: Container(
         decoration: BoxDecoration(
           color: cardColor,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           border: Border.all(color: borderColor, width: 0.5),
           boxShadow: widget.isDark
               ? []
@@ -201,35 +202,35 @@ class _SectionCardState extends State<_SectionCard>
                         height: 32,
                         decoration: BoxDecoration(
                           color: accentColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(FurqanRadius.sm),
                         ),
                         child: Center(
                           child: Text(
                             '${widget.index + 1}',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: FurqanType.label,
                               fontWeight: FontWeight.bold,
                               color: accentColor,
-                              fontFamily: 'IBM Plex Sans Arabic',
+                              fontFamily: FurqanType.arabicFamily,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: FurqanSpace.md),
                       // Title
                       Expanded(
                         child: Text(
                           widget.title,
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: FurqanType.body,
                             fontWeight: FontWeight.w600,
                             color: widget.textColor,
-                            fontFamily: 'IBM Plex Sans Arabic',
+                            fontFamily: FurqanType.arabicFamily,
                             height: 1.5,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: FurqanSpace.sm),
                       // Expand/collapse icon
                       AnimatedRotation(
                         turns: _isExpanded ? 0.5 : 0,

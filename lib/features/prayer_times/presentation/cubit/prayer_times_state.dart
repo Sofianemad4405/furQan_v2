@@ -15,6 +15,9 @@ final class PrayerTimesLoaded extends PrayerTimesState {
   final PrayerResponseEntity prayerResponseEntity;
 
   const PrayerTimesLoaded({required this.prayerResponseEntity});
+
+  @override
+  List<Object> get props => [prayerResponseEntity];
 }
 
 final class PrayerTimesError extends PrayerTimesState {

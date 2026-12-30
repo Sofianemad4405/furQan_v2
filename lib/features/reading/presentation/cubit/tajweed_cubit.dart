@@ -1,14 +1,15 @@
 import 'dart:developer' as dev;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/reading/data/repos/tajweed_repository.dart';
+import 'package:furqan/features/reading/domain/entities/tajweed_surah.dart';
 import 'package:furqan/features/reading/domain/entities/tajweed_ayah.dart';
 import 'package:furqan/features/reading/presentation/cubit/tajweed_state.dart';
 
 /// Cubit for managing Tajweed reading mode state
 class TajweedCubit extends Cubit<TajweedState> {
-  final TajweedRepository repository;
+  int _loadRevision = 0;
+  final Future<TajweedSurah?> Function(int) load;
 
-  TajweedCubit({required this.repository}) : super(const TajweedState());
+  TajweedCubit({required this.load}) : super(const TajweedState());
 
   /// Loads a surah for reading with Tajweed markers
   /// surahNumber is 1-indexed (1-114)
@@ -16,6 +17,8 @@ class TajweedCubit extends Cubit<TajweedState> {
     required int surahNumber,
     int? initialAyahNumber,
   }) async {
+    if (isClosed) return;
+    final revision = ++_loadRevision;
     dev.log('📖 TajweedCubit: Loading surah $surahNumber...');
 
     emit(
@@ -28,7 +31,8 @@ class TajweedCubit extends Cubit<TajweedState> {
     );
 
     try {
-      final surah = await repository.loadSurah(surahNumber);
+      final surah = await load(surahNumber);
+      if (isClosed || revision != _loadRevision) return;
 
       if (surah == null) {
         throw Exception('Surah $surahNumber not found');
@@ -48,6 +52,7 @@ class TajweedCubit extends Cubit<TajweedState> {
         ),
       );
     } catch (e, stack) {
+      if (isClosed || revision != _loadRevision) return;
       dev.log('🔴 TajweedCubit Error: $e\n$stack');
       emit(
         state.copyWith(

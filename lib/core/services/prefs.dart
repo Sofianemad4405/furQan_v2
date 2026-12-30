@@ -12,10 +12,6 @@ class Prefs {
   static const _keyPhoto = 'user_photo';
   static const _keyIsLoggedIn = 'is_logged_in';
   static const _keyUserId = 'user_id';
-  static const _keyNextPrayer = 'next_prayer';
-  static const _keyNextPrayerKey = 'next_prayer_key';
-  static const _keyNextPrayerHours = 'next_prayer_hours';
-  static const _keyNextPrayerMinutes = 'next_prayer_minutes';
   static const _keyThemeMode = 'theme_mode';
   static const _keyLocale = 'locale';
   static const _keyReadingModeDefaultReciter = 'reading_mode_default_reciter';
@@ -60,34 +56,16 @@ class Prefs {
     await _prefs.setString(_keyLocale, locale);
   }
 
-  Future<void> saveNextPrayer(String nextPrayer) async {
-    await _prefs.setString(_keyNextPrayer, nextPrayer);
-  }
-
-  /// Save raw prayer data for locale-aware display
-  Future<void> saveNextPrayerData({
-    required String prayerKey,
-    required int hours,
-    required int minutes,
-  }) async {
-    await _prefs.setString(_keyNextPrayerKey, prayerKey);
-    await _prefs.setInt(_keyNextPrayerHours, hours);
-    await _prefs.setInt(_keyNextPrayerMinutes, minutes);
-  }
-
   String? get name => _prefs.getString(_keyName);
   String? get email => _prefs.getString(_keyEmail);
   String? get bio => _prefs.getString(_keyBio);
   String? get photo => _prefs.getString(_keyPhoto);
   String get themeMode => _prefs.getString(_keyThemeMode) ?? "dark";
   String? get locale => _prefs.getString(_keyLocale);
-  String get nextPrayer => _prefs.getString(_keyNextPrayer) ?? "";
-  String? get nextPrayerKey => _prefs.getString(_keyNextPrayerKey);
-  int? get nextPrayerHours => _prefs.getInt(_keyNextPrayerHours);
-  int? get nextPrayerMinutes => _prefs.getInt(_keyNextPrayerMinutes);
   // Repeating a denied request can open Android settings on every launch.
   bool get shouldPromptForNotifications =>
-      !isLandingShown && !(_prefs.getBool('notification_prompt_shown') ?? false);
+      !isLandingShown &&
+      !(_prefs.getBool('notification_prompt_shown') ?? false);
 
   Future<void> markNotificationPromptShown() async {
     await _prefs.setBool('notification_prompt_shown', true);
@@ -103,6 +81,9 @@ class Prefs {
 
   Future<void> clear() async {
     await _prefs.clear();
+    initAnimationsNotifier();
+    initDecorationsNotifier();
+    _transliteration.value = showTransliteration;
   }
 
   Future<void> saveReadingModeDefaultReciter(int reciterId) async {
@@ -139,8 +120,12 @@ class Prefs {
 
   bool get showTranslation => _prefs.getBool('show_translation') ?? true;
 
+  late final _transliteration = ValueNotifier(showTransliteration);
+  ValueListenable<bool> get transliteration => _transliteration;
+
   Future<void> saveShowTransliteration(bool value) async {
     await _prefs.setBool('show_transliteration', value);
+    _transliteration.value = showTransliteration;
   }
 
   bool get showTransliteration =>
@@ -170,8 +155,19 @@ class Prefs {
     await _prefs.setBool('notifications_challenges', value);
   }
 
-  bool get notificationsChallenges =>
-      _prefs.getBool('notifications_challenges') ?? false;
+  // Earlier versions wrote true on settings load even with the switch
+  // hidden. Preserve a legacy opt-out, but never treat that default as consent.
+  bool? get challengeReminderChoice {
+    final choice = _prefs.getBool('notifications_challenges');
+    if (choice != null) return choice;
+    if (_prefs.getBool('challenge_reminders_enabled') == false ||
+        _prefs.getBool('daily_challenges_notifications') == false) {
+      return false;
+    }
+    return null;
+  }
+
+  bool get notificationsChallenges => challengeReminderChoice ?? false;
 
   Future<void> saveLanguage(String value) async {
     await _prefs.setString('language', value);
@@ -243,37 +239,9 @@ class Prefs {
     await _prefs.setString(_keyNameEn, name);
   }
 
-  // Prayer times caching
-  static const _keyPrayerTimesCache = 'prayer_times_cache';
-  static const _keyPrayerTimesCacheDate = 'prayer_times_cache_date';
   static const _keyUserAddress = 'user_address';
   static const _keyUserLatitude = 'user_latitude';
   static const _keyUserLongitude = 'user_longitude';
-
-  /// Save prayer times as JSON string
-  Future<void> savePrayerTimesCache(String prayerTimesJson) async {
-    await _prefs.setString(_keyPrayerTimesCache, prayerTimesJson);
-    await _prefs.setString(
-      _keyPrayerTimesCacheDate,
-      DateTime.now().toIso8601String(),
-    );
-  }
-
-  String? get prayerTimesCache => _prefs.getString(_keyPrayerTimesCache);
-  String? get prayerTimesCacheDate =>
-      _prefs.getString(_keyPrayerTimesCacheDate);
-
-  /// Check if cached prayer times are from today
-  bool get isPrayerTimesCacheValid {
-    final cacheDate = prayerTimesCacheDate;
-    if (cacheDate == null) return false;
-    final cached = DateTime.tryParse(cacheDate);
-    if (cached == null) return false;
-    final now = DateTime.now();
-    return cached.year == now.year &&
-        cached.month == now.month &&
-        cached.day == now.day;
-  }
 
   /// Save user address (street, locality, country)
   Future<void> saveUserAddress(List<String?> address) async {

@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -41,7 +42,10 @@ class _WeekRowState extends State<WeekRow> {
   String _getDualDateHeader(BuildContext context) {
     final now = DateTime.now();
     final isArabic = context.locale.languageCode == 'ar';
-    return PrayerWidgetSchedule.formatDualDate(now, isArabic: isArabic).combined;
+    return PrayerWidgetSchedule.formatDualDate(
+      now,
+      isArabic: isArabic,
+    ).combined;
   }
 
   bool _showHijri = false;
@@ -73,7 +77,7 @@ class _WeekRowState extends State<WeekRow> {
                   color: widget.isDark
                       ? Colors.white.withValues(alpha: 0.05)
                       : Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -85,7 +89,7 @@ class _WeekRowState extends State<WeekRow> {
                       size: 14,
                       color: widget.textColor,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: FurqanSpace.xs),
                     Text(
                       _showHijri
                           ? 'common_hijri'.tr()
@@ -100,19 +104,18 @@ class _WeekRowState extends State<WeekRow> {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: FurqanSpace.sm),
             Flexible(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
                   _getDualDateHeader(context),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     fontWeight: FontWeight.bold,
                     fontFamily: context.locale.languageCode == 'ar'
-                        ? 'IBM Plex Sans Arabic'
+                        ? FurqanType.arabicFamily
                         : null,
                     color: widget.textColor,
                   ),
@@ -135,58 +138,68 @@ class _WeekRowState extends State<WeekRow> {
 
             final isToday = dayNumber == widget.currentWeekday;
 
-            return Column(
-              children: [
-                Text(
-                  _getLocalizedDay(index),
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: isToday ? widget.textColor : widget.subColor,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: isToday
-                        ? const Color(0xFF10B981)
-                        : (widget.isDark
-                              ? Colors.white.withValues(alpha: 0.05)
-                              : Colors.grey.shade200),
-                    shape: BoxShape.circle,
-                    boxShadow: isToday
-                        ? [
-                            const BoxShadow(
-                              color: Color(0xFF10B981),
-                              blurRadius: 10,
-                              spreadRadius: 1,
-                            ),
-                          ]
-                        : [],
-                  ),
-                  child: Text(
-                    _showHijri
-                        ? localizeNumber(
-                            UnifiedPrayerTimesRepository.gregorianToHijri(
-                                  date,
-                                )['day'] ??
-                                1,
-                            context,
-                          )
-                        : localizeNumber(date.day, context),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: isToday
-                          ? Colors.white
-                          : (widget.isDark ? Colors.white70 : Colors.black87),
+            return Expanded(
+              child: Column(
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _getLocalizedDay(index),
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: isToday ? widget.textColor : widget.subColor,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 6),
+                  Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: isToday
+                          ? FurqanColors.emeraldBright
+                          : (widget.isDark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : Colors.grey.shade200),
+                      shape: BoxShape.circle,
+                      boxShadow: isToday
+                          ? [
+                              const BoxShadow(
+                                color: FurqanColors.emeraldBright,
+                                blurRadius: 10,
+                                spreadRadius: 1,
+                              ),
+                            ]
+                          : [],
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _showHijri
+                            ? localizeNumber(
+                                UnifiedPrayerTimesRepository.gregorianToHijri(
+                                      date,
+                                    )['day'] ??
+                                    1,
+                                context,
+                              )
+                            : localizeNumber(date.day, context),
+                        style: TextStyle(
+                          fontSize: FurqanType.caption,
+                          fontWeight: FontWeight.bold,
+                          color: isToday
+                              ? Colors.white
+                              : (widget.isDark
+                                    ? Colors.white70
+                                    : Colors.black87),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             );
           }).toList(),
         ),

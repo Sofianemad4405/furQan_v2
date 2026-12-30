@@ -1,10 +1,8 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 
-import 'package:furqan/features/ramadan/data/datasources/ramadan_local_data_source.dart';
-import 'package:furqan/features/ramadan/presentation/cubit/ramadan_cubit.dart';
 import 'package:furqan/features/ramadan/presentation/screens/ramadan_page.dart';
 
 /// A spiritual Ramadan card for the Home screen.
@@ -15,7 +13,7 @@ class RamadanHomeCard extends StatelessWidget {
   const RamadanHomeCard({super.key, required this.isDark});
 
   // Gold accent consistent with app's AnimatedBackground gold (#D4AF37)
-  static const Color _gold = Color(0xFFD4AF37);
+  static const Color _gold = FurqanColors.gold;
   static const Color _goldAr = Color.fromARGB(255, 255, 231, 150);
 
   @override
@@ -23,7 +21,7 @@ class RamadanHomeCard extends StatelessWidget {
     final isArabic = context.locale.languageCode == 'ar';
 
     return GestureDetector(
-      onTap: () => _navigateToRamadan(context),
+      onTap: () => RamadanPage.open(context),
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
@@ -40,7 +38,7 @@ class RamadanHomeCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(FurqanRadius.sm),
           boxShadow: [
             BoxShadow(
               color: isDark
@@ -114,41 +112,41 @@ class RamadanHomeCard extends StatelessWidget {
                                 size: 18,
                                 color: isArabic ? _goldAr : _gold,
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: FurqanSpace.sm),
                               Text(
                                 isArabic ? 'رمضان المبارك' : 'Ramadan Kareem',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   color: isArabic ? _goldAr : _gold,
-                                  fontFamily: 'IBM Plex Sans Arabic',
+                                  fontFamily: FurqanType.arabicFamily,
                                   letterSpacing: 0.5,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: FurqanSpace.sm),
                           Text(
                             isArabic
                                 ? 'ابدأ أيام رمضان بالذكر والقرآن'
                                 : 'Start Ramadan with Quran and Azkar',
                             style: const TextStyle(
-                              fontSize: 20,
+                              fontSize: FurqanType.stat,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
-                              fontFamily: 'IBM Plex Sans Arabic',
+                              fontFamily: FurqanType.arabicFamily,
                               height: 1.2,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: FurqanSpace.xs),
                           Text(
                             isArabic
                                 ? 'محتوى يساعدك على التقرب إلى الله في رمضان'
                                 : 'Content to inspire your Ramadan moments',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: FurqanType.label,
                               color: Colors.white.withValues(alpha: 0.7),
-                              fontFamily: 'IBM Plex Sans Arabic',
+                              fontFamily: FurqanType.arabicFamily,
                             ),
                           ),
                         ],
@@ -173,18 +171,6 @@ class RamadanHomeCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  void _navigateToRamadan(BuildContext context) {
-    Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute(
-        builder: (_) => BlocProvider(
-          create: (_) =>
-              RamadanCubit(RamadanLocalDataSource())..loadCategories(),
-          child: const RamadanPage(),
         ),
       ),
     );

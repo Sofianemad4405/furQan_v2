@@ -52,7 +52,7 @@ class PrayerWidgetSchedule {
         'Isha': day.isha,
       };
       for (final entry in times.entries) {
-        final date = _parseTimeOnDate(day.date, entry.value);
+        final date = parseTimeOnDate(day.date, entry.value);
         if (date != null && date.isAfter(now)) {
           prayers.add((name: entry.key, time: entry.value, date: date));
         }
@@ -125,14 +125,6 @@ class PrayerWidgetSchedule {
     return input.split('').map((c) => map[c] ?? c).join();
   }
 
-  static DateTime? _parseTimeOnDate(DateTime date, String raw) {
-    final clean = raw.split(' ').first.split('(').first.trim();
-    final parts = clean.split(':');
-    if (parts.length < 2) return null;
-    final hour = int.tryParse(parts[0]);
-    final minute = int.tryParse(parts[1]);
-    if (hour == null || minute == null) return null;
-    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
-    return DateTime(date.year, date.month, date.day, hour, minute);
-  }
+  static DateTime? parseTimeOnDate(DateTime date, String raw) =>
+      PrayerNotificationPlanner.parsePrayerTime(date, raw.split('(').first);
 }

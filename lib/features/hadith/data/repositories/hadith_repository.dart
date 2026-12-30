@@ -1,10 +1,11 @@
+import 'package:furqan/features/hadith/domain/hadith_library.dart';
 import 'package:furqan/features/hadith/data/database/hadith_dao.dart';
-import 'package:furqan/features/hadith/data/models/book_model.dart';
-import 'package:furqan/features/hadith/data/models/chapter_model.dart';
-import 'package:furqan/features/hadith/data/models/hadith_model.dart';
+import 'package:furqan/features/hadith/domain/entities/book_model.dart';
+import 'package:furqan/features/hadith/domain/entities/chapter_model.dart';
+import 'package:furqan/features/hadith/domain/entities/hadith_model.dart';
 
 /// Repository for accessing hadith data
-class HadithRepository {
+class HadithRepository implements HadithLibrary {
   final HadithDao _dao;
 
   HadithRepository({HadithDao? dao}) : _dao = dao ?? HadithDao();
@@ -14,6 +15,7 @@ class HadithRepository {
   // ============================================================
 
   /// Get all hadith books/collections
+  @override
   Future<List<BookModel>> getAllBooks() => _dao.getAllBooks();
 
   /// Get book by ID
@@ -27,6 +29,7 @@ class HadithRepository {
   // ============================================================
 
   /// Get all chapters for a book
+  @override
   Future<List<ChapterModel>> getChapters(int bookId) =>
       _dao.getChaptersByBookId(bookId);
 
@@ -49,6 +52,7 @@ class HadithRepository {
   // ============================================================
 
   /// Get hadiths for a chapter
+  @override
   Future<List<HadithModel>> getHadithsByChapter({
     required int bookId,
     required int chapterId,
@@ -90,6 +94,7 @@ class HadithRepository {
   // ============================================================
 
   /// Search hadiths
+  @override
   Future<List<HadithModel>> searchHadiths({
     required String query,
     int? bookId,
@@ -106,6 +111,7 @@ class HadithRepository {
   }
 
   /// Get search result count
+  @override
   Future<int> getSearchResultCount({required String query, int? bookId}) =>
       _dao.getSearchResultCount(query: query, bookId: bookId);
 
@@ -114,6 +120,7 @@ class HadithRepository {
   // ============================================================
 
   /// Get random hadith
+  @override
   Future<HadithModel?> getRandomHadith({int? bookId}) =>
       _dao.getRandomHadith(bookId: bookId);
 }

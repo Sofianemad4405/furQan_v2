@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -51,10 +52,10 @@ class _GreetingUserState extends State<GreetingUser> {
                 ),
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: FurqanSpace.xs),
             Text(
               'home_blessing_subtitle'.tr(),
-              style: TextStyle(fontSize: 12, color: widget.subTextColor),
+              style: TextStyle(fontSize: FurqanType.caption, color: widget.subTextColor),
             ),
           ],
         ),
@@ -71,10 +72,10 @@ class _GreetingUserState extends State<GreetingUser> {
             return Container(
               width: 48,
               height: 48,
-              padding: const EdgeInsets.all(2),
+              padding: const EdgeInsets.all(FurqanSpace.xxs),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF10B981), width: 2),
+                border: Border.all(color: FurqanColors.emeraldBright, width: 2),
               ),
               child: (currentPhoto == null || currentPhoto.isEmpty)
                   ? _buildHolderImg(widget.userName, context)

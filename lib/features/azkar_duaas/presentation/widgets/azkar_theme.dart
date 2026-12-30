@@ -1,15 +1,16 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 
 /// Theme constants for the Azkar & Duaas feature
 class AzkarTheme {
   // Colors
-  static const bgDark = Color(0xFF0F172A); // Slate 900
-  static const cardDark = Color(0xFF1E293B);
-  static const emerald = Color(0xFF10B981);
+  static const bgDark = FurqanColors.night; // Slate 900
+  static const cardDark = FurqanColors.nightRaised;
+  static const emerald = FurqanColors.emeraldBright;
   static const amber = Color(0xFFF59E0B);
   static const indigo = Color(0xFF6366F1);
-  static const textSec = Color(0xFF94A3B8); // Slate 400
+  static const textSec = FurqanColors.mist; // Slate 400
 
   // Main font for UI text (IBMPlexSansArabic)
   static TextStyle get mainFont =>

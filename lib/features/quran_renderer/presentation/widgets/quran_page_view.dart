@@ -1,9 +1,10 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/features/quran_renderer/data/mushaf_layout.dart';
-import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
-import 'package:furqan/features/quran_renderer/data/qcf_font_loader.dart';
-import 'package:furqan/features/quran_renderer/data/qcf_ornaments.dart';
-import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/features/quran_renderer/rendering/mushaf_layout.dart';
+import 'package:furqan/features/quran_renderer/rendering/mushaf_page_themes.dart';
+import 'package:furqan/features/quran_renderer/rendering/qcf_font_loader.dart';
+import 'package:furqan/features/quran_renderer/rendering/qcf_ornaments.dart';
+import 'package:furqan/core/quran/quran_data_service.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/basmala_widget.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_page_geometry.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_text_line.dart';
@@ -91,8 +92,6 @@ class _QuranPageViewState extends State<QuranPageView> {
         if (mounted) setState(() => _failed = true);
       }
     }
-    QcfFontLoader.instance.preloadAhead(page, count: 3);
-    QcfFontLoader.instance.preloadAhead(page, count: -3);
   }
 
   AyahMark _markOf(int surah, int ayah) {
@@ -264,8 +263,12 @@ class _MushafPage extends StatelessWidget {
         child: FittedBox(
           // A few printed lines run slightly wider than the rest.
           fit: BoxFit.scaleDown,
-          child: SizedBox(
-            width: geometry.justify[index] ? geometry.lineWidth(index) : null,
+          // A glyph can round slightly wider at the final font size. Let the
+          // row take its natural width and let FittedBox scale the whole line.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: geometry.justify[index] ? geometry.lineWidth(index) : 0,
+            ),
             child: MushafTextLine(
               line: line,
               fontFamily: fontFamily,
@@ -392,7 +395,7 @@ class _Folio extends StatelessWidget {
             _arabicDigits(pageNumber),
             textScaler: TextScaler.noScaling,
             style: TextStyle(
-              fontFamily: 'IBM Plex Sans Arabic',
+              fontFamily: FurqanType.arabicFamily,
               fontSize: (height * 0.5).clamp(9.0, 16.0),
               height: 1,
               color: theme.muted,

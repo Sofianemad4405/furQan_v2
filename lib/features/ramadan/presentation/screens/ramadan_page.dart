@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,9 +7,8 @@ import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/islamic_content/presentation/widgets/spiritual_verse_card.dart';
-import 'package:furqan/features/ramadan/data/datasources/ramadan_local_data_source.dart';
-import 'package:furqan/features/ramadan/data/models/ramadan_section.dart';
+import 'package:furqan/core/widgets/spiritual_verse_card.dart';
+import 'package:furqan/features/ramadan/domain/ramadan_section.dart';
 import 'package:furqan/features/ramadan/presentation/cubit/ramadan_cubit.dart';
 import 'package:furqan/features/ramadan/presentation/cubit/ramadan_state.dart';
 import 'package:furqan/features/ramadan/presentation/screens/section_reader_screen.dart';
@@ -18,12 +18,22 @@ import 'package:furqan/features/ramadan/presentation/screens/section_reader_scre
 class RamadanPage extends StatelessWidget {
   const RamadanPage({super.key});
 
-  static const List<IconData> _categoryIcons = [
-    FlutterIslamicIcons.prayer, // Duas
-    FlutterIslamicIcons.quran, // Rulings
-    FlutterIslamicIcons.iftar, // Health
-    FlutterIslamicIcons.quran2, // Quran completion
-    FlutterIslamicIcons.crescentMoon, // Tips
+  static void open(BuildContext context) {
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider(
+          create: (context) =>
+              context.read<RamadanCubit Function()>()()..loadCategories(),
+          child: const RamadanPage(),
+        ),
+      ),
+    );
+  }
+
+  static const _categoryIcons = [
+    FlutterIslamicIcons.quran,
+    FlutterIslamicIcons.prayer,
+    Icons.task_alt_rounded,
   ];
 
   @override
@@ -31,7 +41,7 @@ class RamadanPage extends StatelessWidget {
     final responsive = Responsive(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
@@ -48,7 +58,7 @@ class RamadanPage extends StatelessWidget {
               isArabic ? 'رمضان المبارك' : 'Blessed Ramadan',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontFamily: 'IBM Plex Sans Arabic',
+                fontFamily: FurqanType.arabicFamily,
                 fontSize: responsive.fontSize(20),
                 color: textColor,
               ),
@@ -75,12 +85,12 @@ class RamadanPage extends StatelessWidget {
                         size: 48,
                         color: Colors.red.withValues(alpha: 0.6),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: FurqanSpace.md),
                       Text(
                         state.message,
                         style: TextStyle(
                           color: isDark ? Colors.white70 : Colors.black54,
-                          fontFamily: 'IBM Plex Sans Arabic',
+                          fontFamily: FurqanType.arabicFamily,
                         ),
                       ),
                     ],
@@ -98,7 +108,7 @@ class RamadanPage extends StatelessWidget {
                         flex: 3,
                         child: ListView.builder(
                           // physics: const BouncingScrollPhysics(),
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(FurqanSpace.lg),
                           itemCount: state.categories.length,
                           itemBuilder: (context, index) {
                             return _CategoryCard(
@@ -114,7 +124,7 @@ class RamadanPage extends StatelessWidget {
                       Expanded(
                         flex: 2,
                         child: Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(FurqanSpace.lg),
                           child: SpiritualVerseCard(
                             isDark: isDark,
                             isArabic: isArabic,
@@ -145,7 +155,7 @@ class RamadanPage extends StatelessWidget {
                         isArabic: isArabic,
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: FurqanSpace.xl),
                     SpiritualVerseCard(
                       isDark: isDark,
                       isArabic: isArabic,
@@ -185,7 +195,7 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayName = RamadanLocalDataSource.getDisplayName(index, isArabic);
+    final displayName = category.getDisplayName(isArabic);
     final icon =
         RamadanPage._categoryIcons[index % RamadanPage._categoryIcons.length];
 
@@ -208,7 +218,7 @@ class _CategoryCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           onTap: () {
             Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute(
@@ -220,10 +230,10 @@ class _CategoryCard extends StatelessWidget {
             );
           },
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(FurqanSpace.lg),
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(FurqanRadius.lg),
               border: Border.all(color: borderColor, width: 0.5),
               boxShadow: isDark
                   ? []
@@ -243,7 +253,7 @@ class _CategoryCard extends StatelessWidget {
                   height: 48,
                   decoration: BoxDecoration(
                     color: iconBgColor,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(FurqanRadius.md),
                   ),
                   child: Icon(icon, size: 22, color: iconColor),
                 ),
@@ -258,10 +268,8 @@ class _CategoryCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? Colors.white
-                              : const Color(0xFF0F172A),
-                          fontFamily: 'IBM Plex Sans Arabic',
+                          color: isDark ? Colors.white : FurqanColors.night,
+                          fontFamily: FurqanType.arabicFamily,
                           height: 1.4,
                         ),
                       ),
@@ -271,9 +279,9 @@ class _CategoryCard extends StatelessWidget {
                             ? '${category.sections.length} موضوع'
                             : '${category.sections.length} topics',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: FurqanType.caption,
                           color: isDark ? Colors.white38 : Colors.grey.shade500,
-                          fontFamily: 'IBM Plex Sans Arabic',
+                          fontFamily: FurqanType.arabicFamily,
                         ),
                       ),
                     ],

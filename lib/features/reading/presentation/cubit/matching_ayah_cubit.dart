@@ -1,27 +1,31 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
+import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/features/reading/domain/repo/matching_repo.dart';
 import 'package:furqan/features/reading/presentation/cubit/matching_ayah_state.dart';
 
 class MatchingAyahCubit extends Cubit<MatchingAyahState> {
+  int _loadRevision = 0;
   final MatchingRepository matchingRepo;
-  final QuranDbDataSource quranDb;
+  final ReadingRepository reading;
 
-  MatchingAyahCubit({required this.matchingRepo, required this.quranDb})
+  MatchingAyahCubit({required this.matchingRepo, required this.reading})
     : super(MatchingAyahInitial());
 
   Future<void> loadSimilarAyahs(int surahNo, int ayahNo) async {
+    if (isClosed) return;
+    final revision = ++_loadRevision;
     emit(MatchingAyahLoading());
     try {
       final matches = await matchingRepo.getSimilarAyahs(surahNo, ayahNo);
+      if (isClosed || revision != _loadRevision) return;
 
       if (matches.isEmpty) {
         emit(MatchingAyahEmpty());
         return;
       }
 
-      // Fetch text for each match using QuranDbDataSource
+      // Fetch text for each match using ReadingRepository
       final List<SimilarAyahDisplayModel> displayModels = [];
 
       for (final match in matches) {
@@ -30,7 +34,8 @@ class MatchingAyahCubit extends Cubit<MatchingAyahState> {
         final matchAyahNo = int.parse(parts[1]);
 
         // Fetch ayah directly from Quran database
-        final ayahData = await quranDb.getAyah(matchSurahNo, matchAyahNo);
+        final ayahData = await reading.getAyah(matchSurahNo, matchAyahNo);
+        if (isClosed || revision != _loadRevision) return;
 
         if (ayahData != null) {
           displayModels.add(
@@ -47,6 +52,7 @@ class MatchingAyahCubit extends Cubit<MatchingAyahState> {
 
       emit(MatchingAyahLoaded(displayModels));
     } catch (e) {
+      if (isClosed || revision != _loadRevision) return;
       emit(MatchingAyahError(e.toString()));
     }
   }

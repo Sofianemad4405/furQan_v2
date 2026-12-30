@@ -1,7 +1,6 @@
-import 'package:furqan/core/models/external_models/timings_model.dart';
-
 class TimingsEntity {
   final String fajr;
+  final DateTime? nextFajr;
   final String sunrise;
   final String dhuhr;
   final String asr;
@@ -15,6 +14,7 @@ class TimingsEntity {
 
   TimingsEntity({
     required this.fajr,
+    this.nextFajr,
     required this.sunrise,
     required this.dhuhr,
     required this.asr,
@@ -26,20 +26,4 @@ class TimingsEntity {
     required this.firstthird,
     required this.lastthird,
   });
-
-  TimingsModel toModel() {
-    return TimingsModel(
-      fajr: fajr,
-      sunrise: sunrise,
-      dhuhr: dhuhr,
-      asr: asr,
-      sunset: sunset,
-      maghrib: maghrib,
-      isha: isha,
-      imsak: imsak,
-      midnight: midnight,
-      firstthird: firstthird,
-      lastthird: lastthird,
-    );
-  }
 }

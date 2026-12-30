@@ -1,13 +1,11 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../domain/repositories/tafsir_repository.dart';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/entities/tafsir_book.dart';
-import '../../data/repositories/tafsir_repository_impl.dart';
-import '../../data/data_sources/tafsir_remote_data_source.dart';
-import '../../data/data_sources/tafsir_local_data_source.dart';
 
-import '../../../../core/di/get_it_service.dart';
 import '../../../reading/domain/repo/use_cases/get_surah_use_case.dart';
 import '../../../reading/domain/entities/surah_meta.dart';
 import '../../../reading/domain/entities/verse.dart';
@@ -38,11 +36,8 @@ class _TafsirDetailScreenState extends State<TafsirDetailScreen> {
   }
 
   Future<Map<String, dynamic>> _loadData() async {
-    final prefs = await SharedPreferences.getInstance();
-    final localDataSource = TafsirLocalDataSource(prefs);
-    final remoteDataSource = TafsirRemoteDataSource();
-    final repository = TafsirRepositoryImpl(remoteDataSource, localDataSource);
-
+    final repository = context.read<TafsirRepository>();
+    final getSurahUseCase = context.read<GetSurahUseCase>();
     // Fetch Tafsir JSON
     final tafsirList = await repository.getTafsirForSurah(
       widget.book.id,
@@ -50,7 +45,7 @@ class _TafsirDetailScreenState extends State<TafsirDetailScreen> {
     );
 
     // Fetch Actual Quran Text
-    final getSurahUseCase = sl<GetSurahUseCase>();
+
     final quranSurah = await getSurahUseCase(
       widget.surahNumber.toString().padLeft(3, '0'),
     );
@@ -68,7 +63,7 @@ class _TafsirDetailScreenState extends State<TafsirDetailScreen> {
 
     return Scaffold(
       backgroundColor: isDark
-          ? const Color(0xFF0F172A)
+          ? FurqanColors.night
           : const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: Text(
@@ -76,7 +71,7 @@ class _TafsirDetailScreenState extends State<TafsirDetailScreen> {
           style: const TextStyle(
             fontWeight: FontWeight.w600,
             fontSize: 18,
-            fontFamily: "IBM Plex Sans Arabic",
+            fontFamily: FurqanType.arabicFamily,
           ),
         ),
         backgroundColor: Colors.transparent,
@@ -199,8 +194,8 @@ class _ExpandableAyahCardState extends State<_ExpandableAyahCard> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: widget.isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: widget.isDark ? FurqanColors.nightRaised : Colors.white,
+        borderRadius: BorderRadius.circular(FurqanRadius.lg),
         border: Border.all(
           color: widget.isDark ? Colors.white12 : Colors.black12,
         ),
@@ -215,7 +210,7 @@ class _ExpandableAyahCardState extends State<_ExpandableAyahCard> {
               ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FurqanRadius.lg),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -237,7 +232,7 @@ class _ExpandableAyahCardState extends State<_ExpandableAyahCard> {
                         color: widget.isDark
                             ? Colors.teal.shade900.withValues(alpha: 0.5)
                             : Colors.teal.shade50,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(FurqanRadius.sm),
                       ),
                       child: Text(
                         'tafsir_ayah_number'.tr(args: ['${widget.ayahNumber}']),
@@ -246,7 +241,7 @@ class _ExpandableAyahCardState extends State<_ExpandableAyahCard> {
                               ? Colors.teal.shade300
                               : Colors.teal.shade800,
                           fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                          fontSize: FurqanType.label,
                         ),
                       ),
                     ),
@@ -254,7 +249,7 @@ class _ExpandableAyahCardState extends State<_ExpandableAyahCard> {
 
                   // Arabic Ayah
                   if (widget.ayahText.isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: FurqanSpace.md),
                     Text(
                       '${widget.ayahText} ﴿${widget.ayahNumber}﴾',
                       style: TextStyle(
@@ -298,7 +293,7 @@ class _ExpandableAyahCardState extends State<_ExpandableAyahCard> {
                             color: widget.isDark
                                 ? Colors.white.withValues(alpha: 0.9)
                                 : Colors.black87,
-                            fontFamily: 'IBM Plex Sans Arabic',
+                            fontFamily: FurqanType.arabicFamily,
                           ),
                           textAlign: TextAlign.justify,
                           textDirection: ui.TextDirection.rtl,

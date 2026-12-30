@@ -5,15 +5,22 @@ class PlaceResult {
   final String displayName;
   final double lat;
   final double lon;
+  final String? countryCode;
 
   PlaceResult({
     required this.displayName,
     required this.lat,
     required this.lon,
+    this.countryCode,
   });
 
   factory PlaceResult.fromJson(Map<String, dynamic> json) {
+    final address = json['address'];
+    final code = address is Map ? address['country_code'] : null;
     return PlaceResult(
+      countryCode: code is String && RegExp(r'^[a-zA-Z]{2}$').hasMatch(code)
+          ? code.toUpperCase()
+          : null,
       displayName: json['display_name'] ?? '',
       lat: double.parse(json['lat']),
       lon: double.parse(json['lon']),

@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -33,7 +34,7 @@ class InfoDialog extends StatelessWidget {
 
     final iconBgColor = isCustomGradient
         ? Colors.white.withValues(alpha: 0.2)
-        : (isDark ? const Color(0xFF1E293B) : Colors.grey.shade100);
+        : (isDark ? FurqanColors.nightRaised : Colors.grey.shade100);
 
     final iconBorderColor = isCustomGradient
         ? Colors.white.withValues(alpha: 0.2)
@@ -41,7 +42,7 @@ class InfoDialog extends StatelessWidget {
 
     final btnBgColor = isCustomGradient
         ? Colors.white.withValues(alpha: 0.15)
-        : (isDark ? const Color(0xFF1E293B) : Colors.grey.shade200);
+        : (isDark ? FurqanColors.nightRaised : Colors.grey.shade200);
 
     final btnTextColor = isCustomGradient
         ? Colors.white
@@ -62,7 +63,7 @@ class InfoDialog extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(FurqanSpace.xl),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -73,15 +74,15 @@ class InfoDialog extends StatelessWidget {
                             .toList()
                       : (isDark
                             ? [
-                                const Color(0xFF1E293B).withValues(alpha: 0.95),
-                                const Color(0xFF0F172A).withValues(alpha: 0.98),
+                                FurqanColors.nightRaised.withValues(alpha: 0.95),
+                                FurqanColors.night.withValues(alpha: 0.98),
                               ]
                             : [
                                 Colors.white.withValues(alpha: 0.95),
                                 Colors.grey.shade50.withValues(alpha: 0.98),
                               ]),
                 ),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(FurqanRadius.xl),
                 border: Border.all(
                   color: isCustomGradient
                       ? Colors.white.withValues(alpha: 0.2)
@@ -98,7 +99,7 @@ class InfoDialog extends StatelessWidget {
                     height: 64,
                     decoration: BoxDecoration(
                       color: iconBgColor,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(FurqanRadius.lg),
                       border: Border.all(color: iconBorderColor),
                     ),
                     child: icon is IconData
@@ -114,17 +115,17 @@ class InfoDialog extends StatelessWidget {
                             ),
                           ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: FurqanSpace.xl),
                   Text(
                     title,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: FurqanType.stat,
                       fontWeight: FontWeight.bold,
                       color: textColor,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FurqanSpace.md),
                   Text(
                     subtitle,
                     textAlign: TextAlign.center,
@@ -134,7 +135,7 @@ class InfoDialog extends StatelessWidget {
                       height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: FurqanSpace.xl),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -144,7 +145,7 @@ class InfoDialog extends StatelessWidget {
                         foregroundColor: btnTextColor,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(FurqanRadius.md),
                           side: BorderSide(color: btnBorderColor),
                         ),
                         elevation: 0,
@@ -153,7 +154,7 @@ class InfoDialog extends StatelessWidget {
                         'common_close'.tr(),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontFamily: "IBM Plex Sans Arabic",
+                          fontFamily: FurqanType.arabicFamily,
                         ),
                       ),
                     ),

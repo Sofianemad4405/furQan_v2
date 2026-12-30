@@ -2,25 +2,23 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/services/hadith_download_service.dart';
-import 'package:furqan/features/hadith/data/models/book_model.dart';
-import 'package:furqan/features/hadith/data/models/chapter_model.dart';
-import 'package:furqan/features/hadith/data/models/hadith_model.dart';
-import 'package:furqan/features/hadith/data/repositories/hadith_repository.dart';
+import 'package:furqan/features/hadith/domain/entities/book_model.dart';
+import 'package:furqan/features/hadith/domain/entities/chapter_model.dart';
+import 'package:furqan/features/hadith/domain/entities/hadith_model.dart';
+import 'package:furqan/features/hadith/domain/hadith_library.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_state.dart';
 
 /// Cubit for managing Ahadith state
 class AhadithCubit extends Cubit<AhadithState> {
-  final HadithRepository repository;
+  final HadithLibrary repository;
   final HadithDownloadService downloadService;
   StreamSubscription? _progressSub;
   StreamSubscription? _statusSub;
 
   AhadithCubit({
-    HadithRepository? repository,
-    HadithDownloadService? downloadService,
-  }) : repository = repository ?? HadithRepository(),
-       downloadService = downloadService ?? HadithDownloadService.instance,
-       super(const AhadithInitial());
+    required this.repository,
+    required this.downloadService,
+  }) : super(const AhadithInitial());
 
   /// Initialize and load books
   Future<void> init() async {

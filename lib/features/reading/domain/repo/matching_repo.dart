@@ -1,4 +1,4 @@
-import 'package:furqan/features/reading/data/models/similar_ayah_model.dart';
+import 'package:furqan/features/reading/domain/entities/similar_ayah_model.dart';
 
 abstract class MatchingRepository {
   /// Returns a list of similar ayahs with metadata.

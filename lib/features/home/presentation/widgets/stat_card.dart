@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 
-class StatCard extends StatefulWidget {
+/// Compact stat tile on the home dashboard (ayahs, surahs, minutes).
+class StatCard extends StatelessWidget {
   const StatCard({
     super.key,
-    required this.isDark,
     required this.label,
     required this.value,
     required this.icon,
     required this.color,
     this.onTap,
   });
-  final bool isDark;
   final String label;
   final String value;
   final IconData icon;
@@ -19,81 +19,64 @@ class StatCard extends StatefulWidget {
   final VoidCallback? onTap;
 
   @override
-  State<StatCard> createState() => _StatCardState();
-}
-
-class _StatCardState extends State<StatCard> {
-  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 85),
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: widget.isDark
-              ? widget.color.withValues(alpha: 0.1)
-              : Colors.white,
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(16),
-            bottomRight: Radius.circular(16),
-          ),
-          border: Border.all(
-            color: widget.color.withValues(alpha: widget.isDark ? 0.2 : 0.1),
-            width: 1,
-          ),
-          boxShadow: widget.isDark
-              ? []
-              : [
-                  BoxShadow(
-                    color: widget.color.withValues(alpha: 0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-        ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: widget.color.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
+    final palette = context.furqan;
+    final displayValue = value.localizedDigits(context);
+
+    // Children are excluded so the tile reads as one sentence; the tap action
+    // is re-exposed here because excluding the subtree also drops InkWell's.
+    return Semantics(
+      button: onTap != null,
+      label: '$label: $displayValue',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: FurqanRadius.card,
+          child: Ink(
+            decoration: palette.card(),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 88),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: FurqanSpace.sm,
+                  vertical: FurqanSpace.md,
                 ),
-                child: Icon(widget.icon, size: 16, color: widget.color),
-              ),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  widget.value.localizedDigits(context),
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                    color: widget.isDark ? Colors.white : Colors.black87,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  widget.label.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 8,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
-                    color: widget.isDark ? Colors.white54 : Colors.black45,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 18, color: color),
+                    const SizedBox(height: FurqanSpace.xs),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        displayValue,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: FurqanType.stat,
+                          height: 1.2,
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: FurqanSpace.xxs),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: FurqanType.caption,
+                        fontWeight: FontWeight.w500,
+                        color: palette.textMuted,
+                      ),
+
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

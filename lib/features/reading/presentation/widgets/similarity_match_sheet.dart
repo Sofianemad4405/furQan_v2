@@ -1,10 +1,8 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
-import 'package:furqan/features/reading/domain/repo/matching_repo.dart';
 import 'package:furqan/features/reading/presentation/cubit/matching_ayah_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/matching_ayah_state.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
@@ -22,13 +20,10 @@ class SimilarityMatchSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => MatchingAyahCubit(
-        matchingRepo: sl<MatchingRepository>(),
-        quranDb: sl<QuranDbDataSource>(),
-      )..loadSimilarAyahs(ayah.surahNumber, ayah.ayahNumber),
+      create: (context) => context.read<MatchingAyahCubit Function()>()()..loadSimilarAyahs(ayah.surahNumber, ayah.ayahNumber),
       child: Container(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+          color: isDark ? FurqanColors.nightRaised : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -49,7 +44,7 @@ class SimilarityMatchSheet extends StatelessWidget {
 
             // Header
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(FurqanSpace.lg),
               child: Text(
                 'mushaf_similar_ayahs'.tr(),
                 style: TextStyle(
@@ -66,7 +61,7 @@ class SimilarityMatchSheet extends StatelessWidget {
                   if (state is MatchingAyahLoading) {
                     return const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFF10B981),
+                        color: FurqanColors.emeraldBright,
                       ),
                     );
                   } else if (state is MatchingAyahError) {
@@ -82,7 +77,7 @@ class SimilarityMatchSheet extends StatelessWidget {
                     return Center(child: Text('mushaf_no_similar_found'.tr()));
                   } else if (state is MatchingAyahLoaded) {
                     return ListView.builder(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(FurqanSpace.lg),
                       itemCount: state.matches.length,
                       itemBuilder: (context, index) {
                         final match = state.matches[index];
@@ -105,10 +100,10 @@ class SimilarityMatchSheet extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(FurqanSpace.md),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : Colors.grey[100],
-        borderRadius: BorderRadius.circular(12),
+        color: isDark ? FurqanColors.night : Colors.grey[100],
+        borderRadius: BorderRadius.circular(FurqanRadius.md),
         border: Border.all(color: isDark ? Colors.white10 : Colors.grey[300]!),
       ),
       child: Column(
@@ -122,9 +117,9 @@ class SimilarityMatchSheet extends StatelessWidget {
                 '${match.surahName} : ${match.ayahNumber}',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF10B981),
-                  fontSize: 12,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  color: FurqanColors.emeraldBright,
+                  fontSize: FurqanType.caption,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                 ),
               ),
               Text(
@@ -136,7 +131,7 @@ class SimilarityMatchSheet extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
           // Arabic Text
           Text(
             match.ayahText,

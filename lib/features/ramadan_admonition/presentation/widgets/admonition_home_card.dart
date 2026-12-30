@@ -1,9 +1,9 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:furqan/features/ramadan_admonition/data/datasources/admonition_local_data_source.dart';
 import 'package:furqan/features/ramadan_admonition/presentation/cubit/admonition_cubit.dart';
 import 'package:furqan/features/ramadan_admonition/presentation/screens/admonition_page.dart';
 
@@ -15,10 +15,10 @@ class AdmonitionHomeCard extends StatelessWidget {
   const AdmonitionHomeCard({super.key, required this.isDark});
 
   // ─── Islamic palette ───
-  static const Color _gold = Color(0xFFD4AF37);
+  static const Color _gold = FurqanColors.gold;
   static const Color _goldLight = Color(0xFFF5E6B8);
-  static const Color _emerald = Color(0xFF047857);
-  static const Color _emeraldMid = Color(0xFF059669);
+  static const Color _emerald = FurqanColors.emeraldInk;
+  static const Color _emeraldMid = FurqanColors.emerald;
   static const Color _nightBlue = Color(0xFF1E3A5F);
   static const Color _nightDark = Color(0xFF0D1F35);
 
@@ -229,9 +229,9 @@ class AdmonitionHomeCard extends StatelessWidget {
                                 isArabic ? 'رمضان المبارك' : 'Blessed Ramadan',
                                 style: TextStyle(
                                   fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
+                                      ? FurqanType.arabicFamily
                                       : 'Ubuntu',
-                                  fontSize: 11,
+                                  fontSize: FurqanType.minimum,
                                   fontWeight: FontWeight.w600,
                                   color: badgeTextColor,
                                 ),
@@ -275,7 +275,7 @@ class AdmonitionHomeCard extends StatelessWidget {
                             color: mainIconColor,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: FurqanSpace.md),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,7 +287,7 @@ class AdmonitionHomeCard extends StatelessWidget {
                                     : 'Daily Ramadan Admonitions',
                                 style: TextStyle(
                                   fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
+                                      ? FurqanType.arabicFamily
                                       : 'Ubuntu',
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
@@ -295,16 +295,16 @@ class AdmonitionHomeCard extends StatelessWidget {
                                   height: 1.25,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: FurqanSpace.xs),
                               Text(
                                 isArabic
                                     ? 'آية • حديث صحيح • شرح • دعاء'
                                     : 'Verse • Hadith • Explanation • Duʿā',
                                 style: TextStyle(
                                   fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
+                                      ? FurqanType.arabicFamily
                                       : 'Ubuntu',
-                                  fontSize: 11,
+                                  fontSize: FurqanType.minimum,
                                   color: subColor,
                                   height: 1.4,
                                 ),
@@ -373,14 +373,14 @@ class AdmonitionHomeCard extends StatelessWidget {
                                 isArabic ? 'ابدأ الآن' : 'Read Now',
                                 style: TextStyle(
                                   fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
+                                      ? FurqanType.arabicFamily
                                       : 'Ubuntu',
-                                  fontSize: 11,
+                                  fontSize: FurqanType.minimum,
                                   fontWeight: FontWeight.w600,
                                   color: Colors.white,
                                 ),
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: FurqanSpace.xs),
                               Icon(
                                 isArabic
                                     ? Icons.arrow_back_ios_new_rounded
@@ -394,7 +394,7 @@ class AdmonitionHomeCard extends StatelessWidget {
                       ],
                     ),
 
-                    const SizedBox(height: 8),
+                    const SizedBox(height: FurqanSpace.sm),
 
                     // ── 30 days label ──
                     Row(
@@ -404,12 +404,12 @@ class AdmonitionHomeCard extends StatelessWidget {
                           size: 12,
                           color: calendarColor,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: FurqanSpace.xs),
                         Text(
                           isArabic ? '٣٠ يوماً من الإيمان' : '30 Days of Faith',
                           style: TextStyle(
                             fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
+                                ? FurqanType.arabicFamily
                                 : 'Ubuntu',
                             fontSize: 10,
                             color: daysTextColor,
@@ -440,7 +440,7 @@ class AdmonitionHomeCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         color: pillBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FurqanRadius.md),
         border: Border.all(color: pillBorder, width: 0.5),
       ),
       child: Row(
@@ -451,7 +451,7 @@ class AdmonitionHomeCard extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'IBM Plex Sans Arabic',
+              fontFamily: FurqanType.arabicFamily,
               fontSize: 10,
               color: textColor,
             ),
@@ -467,8 +467,7 @@ class AdmonitionHomeCard extends StatelessWidget {
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(
         builder: (_) => BlocProvider(
-          create: (_) =>
-              AdmonitionCubit(AdmonitionLocalDataSource())
+          create: (context) => context.read<AdmonitionCubit Function()>()()
                 ..loadAdmonitions(initialDay: today),
           child: AdmonitionPage(initialDay: today),
         ),

@@ -130,12 +130,12 @@ class OfflinePrayerTimesService {
     );
 
     // Format times
-    final timeFormat = (DateTime? dt) {
+    String timeFormat(DateTime? dt) {
       if (dt == null) return '--:--';
       final hour = dt.hour.toString().padLeft(2, '0');
       final minute = dt.minute.toString().padLeft(2, '0');
       return '$hour:$minute';
-    };
+    }
 
     // Get timezone
     final timezone = DateTime.now().timeZoneName;

@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 
 class ChartBar extends StatelessWidget {
@@ -43,12 +44,12 @@ class ChartBar extends StatelessWidget {
                   ? const LinearGradient(
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
-                      colors: [Color(0xFF34D399), Color(0xFF059669)], // Emerald
+                      colors: [Color(0xFF34D399), FurqanColors.emerald], // Emerald
                     )
                   : const LinearGradient(
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
-                      colors: [Color(0xFF475569), Color(0xFF334155)], // Slate
+                      colors: [FurqanColors.inkMuted, Color(0xFF334155)], // Slate
                     ),
               borderRadius: BorderRadius.circular(4),
               boxShadow: isActive && !isEmpty
@@ -63,7 +64,7 @@ class ChartBar extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: FurqanSpace.md),
         Text(
           label,
           style: TextStyle(

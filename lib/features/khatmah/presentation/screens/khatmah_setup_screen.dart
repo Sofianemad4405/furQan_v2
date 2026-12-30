@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -93,7 +94,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                   colorScheme: const ColorScheme.dark(
                     primary: EmeraldColors.emerald500,
                     onPrimary: Colors.white,
-                    surface: Color(0xFF1E293B),
+                    surface: FurqanColors.nightRaised,
                     onSurface: Colors.white,
                   ),
                   textButtonTheme: TextButtonThemeData(
@@ -107,7 +108,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                     primary: EmeraldColors.emerald600,
                     onPrimary: Colors.white,
                     surface: Colors.white,
-                    onSurface: Color(0xFF0F172A),
+                    onSurface: FurqanColors.night,
                   ),
                   textButtonTheme: TextButtonThemeData(
                     style: TextButton.styleFrom(
@@ -167,9 +168,9 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = isDark
-        ? const Color(0xFF1E293B)
+        ? FurqanColors.nightRaised
         : const Color(0xFFF8FAFC);
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
     final subColor = isDark ? Colors.blueGrey[300]! : Colors.blueGrey[600]!;
     final isArabic = context.locale.languageCode == 'ar';
 
@@ -190,7 +191,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
               style: TextStyle(
                 color: textColor,
                 fontWeight: FontWeight.bold,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
               ),
             ),
             centerTitle: true,
@@ -231,7 +232,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: FurqanSpace.lg),
 
                   // Title
                   Text(
@@ -241,24 +242,24 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: textColor,
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: FurqanSpace.sm),
                   Text(
                     'khatmah_setup_subtitle'.tr(),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14, color: subColor),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: FurqanSpace.xxl),
 
                   // Toggle: By Days / By Pages / By Juz
                   Container(
                     decoration: BoxDecoration(
                       color: cardColor,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(FurqanRadius.lg),
                     ),
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(FurqanSpace.xs),
                     child: Row(
                       children: [
                         Expanded(
@@ -285,7 +286,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: FurqanSpace.xl),
 
                   // Input field
                   // Input field
@@ -298,12 +299,12 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                         ? 'أدخل عدد الأجزاء اليومية'
                         : 'Enter Juz per day',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: FurqanType.body,
                       fontWeight: FontWeight.w600,
                       color: textColor,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: FurqanSpace.sm),
                   TextField(
                     controller: _controller,
                     keyboardType: TextInputType.number,
@@ -318,11 +319,11 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                       filled: true,
                       fillColor: cardColor,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(FurqanRadius.lg),
                         borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(FurqanRadius.lg),
                         borderSide: const BorderSide(
                           color: EmeraldColors.emerald500,
                           width: 2,
@@ -342,7 +343,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: FurqanSpace.xl),
 
                   // Preview card
                   Container(
@@ -350,7 +351,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: isDark
-                            ? [const Color(0xFF1E3A5F), const Color(0xFF0F172A)]
+                            ? [const Color(0xFF1E3A5F), FurqanColors.night]
                             : [EmeraldColors.emerald50, Colors.white],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -370,7 +371,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                             color: EmeraldColors.emerald600,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: FurqanSpace.lg),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
@@ -404,9 +405,9 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: FurqanSpace.lg),
                         Divider(color: subColor.withValues(alpha: 0.1)),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: FurqanSpace.sm),
                         // Estimated Completion
                         Wrap(
                           alignment: WrapAlignment.center,
@@ -424,7 +425,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                             Text(
                               '${'khatmah_estimated_completion'.tr()}: ',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: FurqanType.label,
                                 color: isDark
                                     ? Colors.blueGrey[400]
                                     : Colors.blueGrey[600],
@@ -439,7 +440,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                                 ),
                               ),
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: FurqanType.label,
                                 fontWeight: FontWeight.bold,
                                 color: textColor,
                               ),
@@ -449,7 +450,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: FurqanSpace.xl),
 
                   // Reminder Time Picker
                   GestureDetector(
@@ -461,7 +462,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: cardColor,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(FurqanRadius.lg),
                         border: Border.all(
                           color: _reminderTime != null
                               ? EmeraldColors.emerald500
@@ -472,7 +473,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                       child: Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(FurqanSpace.sm),
                             decoration: BoxDecoration(
                               color: EmeraldColors.emerald100.withValues(
                                 alpha: 0.1,
@@ -485,7 +486,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                               size: 20,
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: FurqanSpace.md),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -502,7 +503,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                                     ? _reminderTime!.format(context)
                                     : 'khatmah_set_reminder'.tr(),
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: FurqanType.caption,
                                   color: _reminderTime != null
                                       ? EmeraldColors.emerald600
                                       : subColor,
@@ -522,7 +523,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: FurqanSpace.xl),
 
                   // Start button
                   SizedBox(
@@ -533,14 +534,14 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                         backgroundColor: EmeraldColors.emerald600,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(FurqanRadius.lg),
                         ),
                         elevation: 0,
                       ),
                       child: Text(
                         'khatmah_start_journey'.tr(),
                         style: const TextStyle(
-                          fontFamily: "IBM Plex Sans Arabic",
+                          fontFamily: FurqanType.arabicFamily,
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
@@ -577,7 +578,7 @@ class _ToggleChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: selected ? EmeraldColors.emerald600 : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(FurqanRadius.md),
         ),
         child: Text(
           label,
@@ -607,16 +608,16 @@ class _PreviewStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
 
     return Column(
       children: [
         Icon(icon, size: 20, color: EmeraldColors.emerald500),
-        const SizedBox(height: 4),
+        const SizedBox(height: FurqanSpace.xs),
         Text(
           value,
           style: TextStyle(
-            fontSize: 20,
+            fontSize: FurqanType.stat,
             fontWeight: FontWeight.bold,
             color: textColor,
           ),
@@ -624,7 +625,7 @@ class _PreviewStat extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: FurqanType.minimum,
             color: isDark ? Colors.blueGrey[300] : Colors.blueGrey[600],
           ),
         ),

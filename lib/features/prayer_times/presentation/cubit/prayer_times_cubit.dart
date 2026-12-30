@@ -11,71 +11,67 @@ part 'prayer_times_state.dart';
 class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   PrayerTimesCubit() : super(PrayerTimesInitial());
 
-  /// Get prayer times using offline calculation (primary method)
-  Future<void> getPrayerTimings(
+  int _request = 0;
+
+  Future<PrayerResponseEntity?> getPrayerTimings(
     String date,
     double latitude,
     double longitude,
     int method,
-  ) async {
+  ) {
+    final parts = date.split('-');
+    final target = parts.length == 3
+        ? DateTime.tryParse(
+            '${parts[2]}-${parts[1].padLeft(2, '0')}-${parts[0].padLeft(2, '0')}',
+          )
+        : null;
+    return _load(latitude, longitude, target, saveCountry: true);
+  }
+
+  Future<PrayerResponseEntity?> getPrayerResponseEntity(
+    Position? position, {
+    String? countryCode,
+  }) => _load(
+    position?.latitude ?? 30.5727787,
+    position?.longitude ?? 31.582086,
+    null,
+    saveCountry: false,
+    countryCode: countryCode,
+  );
+
+  Future<PrayerResponseEntity?> _load(
+    double latitude,
+    double longitude,
+    DateTime? date, {
+    required bool saveCountry,
+    String? countryCode,
+  }) async {
+    if (isClosed) return null;
+    final request = ++_request;
+    bool current() => !isClosed && request == _request;
     emit(PrayerTimesLoading());
     try {
-      // Parse date if needed
-      DateTime targetDate;
-      try {
-        final parts = date.split('-');
-        if (parts.length == 3) {
-          targetDate = DateTime(
-            int.parse(parts[2]), // year
-            int.parse(parts[1]), // month
-            int.parse(parts[0]), // day
-          );
-        } else {
-          targetDate = DateTime.now();
-        }
-      } catch (_) {
-        targetDate = DateTime.now();
-      }
-
-      // Use offline calculation
       final prefs = await SharedPreferences.getInstance();
+      if (!current()) return null;
       final repository = UnifiedPrayerTimesRepository(prefs);
-
       final response = await repository.getPrayerTimes(
         latitude: latitude,
         longitude: longitude,
-        date: targetDate,
+        date: date,
+        countryCode: countryCode,
       );
-
-      log('✅ Prayer times loaded successfully (offline)');
-      emit(PrayerTimesLoaded(prayerResponseEntity: response));
-    } catch (e) {
-      log('🔴 Error getting prayer timings: $e');
-      emit(PrayerTimesError(error: 'errors_general'));
-    }
-  }
-
-  Future<PrayerResponseEntity> getPrayerResponseEntity(
-    Position? userPosition,
-  ) async {
-    emit(PrayerTimesLoading());
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final repository = UnifiedPrayerTimesRepository(prefs);
-
-      final response = await repository.getPrayerTimes(
-        latitude: userPosition?.latitude ?? 30.5727787,
-        longitude: userPosition?.longitude ?? 31.582086,
-        date: DateTime.now(),
-      );
-
-      log('✅ Prayer response entity loaded (offline)');
+      if (!current()) return null;
+      if (saveCountry) {
+        await repository.saveScheduleCountry(response);
+        if (!current()) return null;
+      }
       emit(PrayerTimesLoaded(prayerResponseEntity: response));
       return response;
-    } catch (e) {
-      log('🔴 Error getting prayer response entity: $e');
-      emit(PrayerTimesError(error: 'errors_general'));
-      throw Exception('errors_general');
+    } catch (error) {
+      if (!current()) return null;
+      log('Could not load prayer times', error: error);
+      emit(const PrayerTimesError(error: 'errors_general'));
+      return null;
     }
   }
 }

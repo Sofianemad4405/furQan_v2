@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 
 class CompletionItem extends StatelessWidget {
@@ -26,15 +27,15 @@ class CompletionItem extends StatelessWidget {
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(FurqanSpace.lg),
         decoration: BoxDecoration(
           gradient: isDark
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    const Color(0xFF1E293B).withValues(alpha: 0.6),
-                    const Color(0xFF0F172A).withValues(alpha: 0.5),
+                    FurqanColors.nightRaised.withValues(alpha: 0.6),
+                    FurqanColors.night.withValues(alpha: 0.5),
                   ],
                 )
               : LinearGradient(
@@ -45,7 +46,7 @@ class CompletionItem extends StatelessWidget {
                     color.shade50.withValues(alpha: 0.5),
                   ],
                 ),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.05)
@@ -61,7 +62,7 @@ class CompletionItem extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: 13,
+                    fontSize: FurqanType.label,
                   ),
                 ),
                 Text(
@@ -69,7 +70,7 @@ class CompletionItem extends StatelessWidget {
                   style: TextStyle(
                     color: color[300],
                     fontWeight: FontWeight.bold,
-                    fontSize: 13,
+                    fontSize: FurqanType.label,
                   ),
                 ),
               ],
@@ -80,7 +81,7 @@ class CompletionItem extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: percent,
                 backgroundColor: isDark
-                    ? const Color(0xFF0F172A)
+                    ? FurqanColors.night
                     : color.shade100,
                 valueColor: AlwaysStoppedAnimation<Color>(
                   isDark ? color[500]! : color[700]!,

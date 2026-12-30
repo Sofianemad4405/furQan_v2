@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:furqan/features/reading/data/models/similar_ayah_model.dart';
+import 'package:furqan/features/reading/domain/entities/similar_ayah_model.dart';
 
 class MatchingAyahState with EquatableMixin {
   @override

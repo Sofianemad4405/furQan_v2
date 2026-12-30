@@ -1,3 +1,7 @@
+import 'package:furqan/app/account_preferences.dart';
+import 'package:furqan/app/app_repositories.dart';
+import 'package:furqan/app/user_blocs.dart';
+import 'package:furqan/core/services/deep_link_service.dart';
 import 'dart:ui' show PlatformDispatcher;
 import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
@@ -11,22 +15,14 @@ import 'package:furqan/core/services/prayer_notification_service.dart';
 
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/storage_manager.dart';
-import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
-import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
-import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
-import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
-import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart'
-    as new_reading;
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
-import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:furqan/features/hadith/data/services/hadith_init_service.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_interaction_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,14 +32,10 @@ Future<void> main() async {
   await init();
   await setupLocator();
 
-  // Initialize Quran Database and warm the synchronous verse cache so
-  // getVerse() is ready before UI renders.
-  try {
-    await sl<QuranDbDataSource>().init();
-    log('✅ Quran Database initialized successfully');
-  } catch (e) {
-    log('❌ Quran Database initialization failed: $e');
-  }
+  // Overlap independent asset reads and plugin setup. Synchronous verse
+  // lookups still need the full cache before the first widget builds.
+  final quranReady = _warmQuranCache();
+  final widgetReady = _initializeHomeWidget();
 
   // Initialize Hadith Database (check version and import if needed)
   // This ensures upgrades happen even for existing users who skip onboarding
@@ -76,16 +68,32 @@ Future<void> main() async {
             (_) => notificationService.requestPermissions(),
           )
         : notificationService.hasNotificationPermission();
-    permission.then((granted) {
-      log('🔔 Notification permissions granted: $granted');
-      if (granted) {
-        notificationService.scheduleMultiDayPrayerNotifications(
-          isArabic: isArabic,
-        );
-        notificationService.scheduleDailyAzkarReminders(isArabic: isArabic);
-      }
-      notificationService.scheduleKhatmahReminders(isArabic: isArabic);
-    });
+    permission
+        .then((granted) async {
+          log('🔔 Notification permissions granted: $granted');
+          await Future.wait([
+            if (granted) ...[
+              notificationService.scheduleMultiDayPrayerNotifications(
+                isArabic: isArabic,
+              ),
+              if (prefs.notificationsChallenges)
+                notificationService.scheduleDailyChallengeReminders(
+                  isArabic: isArabic,
+                ),
+              notificationService.scheduleDailyAzkarReminders(
+                isArabic: isArabic,
+              ),
+            ],
+            notificationService.scheduleKhatmahReminders(isArabic: isArabic),
+          ]);
+        })
+        .catchError((Object error, StackTrace stack) {
+          log(
+            'Could not refresh notifications at startup',
+            error: error,
+            stackTrace: stack,
+          );
+        });
   } catch (e) {
     log('❌ Notification Service initialization failed: $e');
   }
@@ -99,40 +107,7 @@ Future<void> main() async {
     log('❌ Prayer Notification Service initialization failed: $e');
   }
 
-  // Initialize Home Screen Widget (prayer times)
-  try {
-    await HomeWidgetService.initialize();
-
-    // RED FLAG: registerBackgroundCallback must be a top-level function or static method.
-    // Register both Prayer and Azkar widget background callbacks
-    // ignore: deprecated_member_use
-    await HomeWidget.registerBackgroundCallback(
-      HomeWidgetService.backgroundCallback,
-    );
-    // await HomeWidget.registerBackgroundCallback(
-    //   AzkarWidgetService.backgroundCallback,
-    // );
-
-    // Fire-and-forget first render
-    HomeWidgetService.updateHomeScreenWidget()
-        .then((_) {
-          log('✅ Home screen prayer widget rendered');
-        })
-        .catchError((e) {
-          log('❌ Home screen widget render failed: $e');
-          return null;
-        });
-
-    // AzkarWidgetService.updateWidget()
-    //     .then((_) {
-    //       log('✅ Azkar widget rendered');
-    //     })
-    //     .catchError((e) {
-    //       log('❌ Azkar widget render failed: $e');
-    //     });
-  } catch (e) {
-    log('❌ Home Widget Service initialization failed: $e');
-  }
+  await Future.wait([quranReady, widgetReady]);
 
   // Initialize audio cubit (Singleton) - NON-BLOCKING to prevent ANR
   // Audio will initialize in background and be ready when needed
@@ -188,26 +163,47 @@ Future<void> main() async {
 
           // Core theme and localization cubits
           BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
-          BlocProvider(create: (context) => sl<LocaleCubit>()..init(context)),
+          BlocProvider(create: (context) => sl<LocaleCubit>()),
 
           BlocProvider(create: (context) => sl<AuthCubit>()),
-          BlocProvider<new_reading.ReadingCubit>(
-            create: (context) => sl<new_reading.ReadingCubit>(),
-          ),
           BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
-          BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
-          BlocProvider(create: (context) => sl<StatsCubit>()),
-          BlocProvider(create: (context) => sl<SettingsCubit>()),
-          BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
-          BlocProvider(create: (context) => sl<KhatmahCubit>()..loadPlan()),
-          BlocProvider(
-            create: (context) =>
-                sl<AzkarInteractionCubit>()
-                  ..loadData(locale: sl<Prefs>().locale ?? 'en'),
-          ),
         ],
-        child: const Furqan(),
+        child: const AccountPreferences(
+          child: AppRepositories(child: UserBlocs(child: Furqan())),
+        ),
       ),
     ),
   );
+  WidgetsBinding.instance.addPostFrameCallback((_) => DeepLinkService().init());
+}
+
+Future<void> _warmQuranCache() async {
+  try {
+    await sl<QuranDbDataSource>().init();
+    log('✅ Quran Database initialized successfully');
+  } catch (e) {
+    log('❌ Quran Database initialization failed: $e');
+  }
+}
+
+Future<void> _initializeHomeWidget() async {
+  try {
+    await HomeWidgetService.initialize();
+
+    // ignore: deprecated_member_use
+    await HomeWidget.registerBackgroundCallback(
+      HomeWidgetService.backgroundCallback,
+    );
+    // Fire-and-forget first render
+    HomeWidgetService.updateHomeScreenWidget()
+        .then((_) {
+          log('✅ Home screen prayer widget rendered');
+        })
+        .catchError((e) {
+          log('❌ Home screen widget render failed: $e');
+          return null;
+        });
+  } catch (e) {
+    log('❌ Home Widget Service initialization failed: $e');
+  }
 }

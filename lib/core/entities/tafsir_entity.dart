@@ -1,3 +1,8 @@
+/// The selected book must be downloaded before it can be read offline.
+class TafsirNotDownloaded implements Exception {
+  const TafsirNotDownloaded();
+}
+
 class VerseTafsirEntity {
   final int tafseerId;
   final String tafseerName;

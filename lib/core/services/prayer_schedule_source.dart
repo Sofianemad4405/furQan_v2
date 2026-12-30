@@ -1,3 +1,4 @@
+import '../entities/timings_entity.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'location_service.dart';
@@ -12,6 +13,11 @@ typedef PrayerTimesForDay = ({
   String isha,
 });
 
+extension PrayerTimesInput on TimingsEntity {
+  PrayerTimesForDay get schedule =>
+      (fajr: fajr, dhuhr: dhuhr, asr: asr, maghrib: maghrib, isha: isha);
+}
+
 /// Resolves the same saved location and time overrides for alerts and banners.
 class PrayerScheduleSource {
   final SharedPreferences _prefs;
@@ -20,7 +26,7 @@ class PrayerScheduleSource {
   PrayerScheduleSource(this._prefs)
     : _offline = OfflinePrayerTimesService(_prefs);
 
-  (double, double) get coordinates {
+  (double, double)? get savedCoordinates {
     (double, double)? pair(String prefix) {
       final lat = _prefs.getDouble('${prefix}_latitude');
       final lon = _prefs.getDouble('${prefix}_longitude');
@@ -31,9 +37,11 @@ class PrayerScheduleSource {
     return (useDefault == true ? pair('default') : null) ??
         pair('cached') ??
         (useDefault == null ? pair('default') : null) ??
-        pair('user') ??
-        (kDefaultLatitude, kDefaultLongitude);
+        pair('user');
   }
+
+  (double, double) get coordinates =>
+      savedCoordinates ?? (kDefaultLatitude, kDefaultLongitude);
 
   List<DailyPrayerScheduleInput> daysFrom(
     DateTime now, {

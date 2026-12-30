@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Widget that parses and renders Tajweed text with Dar al-Ma'rifa color-coded rules.
@@ -23,7 +24,7 @@ class TajweedText extends StatelessWidget {
     'madda_necessary': Color(0xFF991B1B),
     'madda_obligatory': Color(0xFFB91C1C),
     'madda_obligatory_mottasel': Color(0xFFB91C1C),
-    'madda_obligatory_monfasel': Color(0xFFDC2626),
+    'madda_obligatory_monfasel': FurqanColors.danger,
     'madda_permissible': Color(0xFFEA580C),
     'madda_normal': Color(0xFFD97706),
     // Ghunnah & Idgham with Ghunnah - emerald green
@@ -33,8 +34,8 @@ class TajweedText extends StatelessWidget {
     'idgham_shafawi': Color(0xFF15803D),
     'idgham_mutajanisayn': Color(0xFF0D9488),
     'idgham_mutaqaribayn': Color(0xFF0D9488),
-    'idgham_wo_ghunnah': Color(0xFF64748B),
-    'idghaam_wo_ghunnah': Color(0xFF64748B),
+    'idgham_wo_ghunnah': FurqanColors.inkSubtle,
+    'idghaam_wo_ghunnah': FurqanColors.inkSubtle,
     // Ikhfa & Iqlab - warm amber / magenta
     'ikhafa': Color(0xFFD97706),
     'ikhfa': Color(0xFFD97706),
@@ -45,9 +46,9 @@ class TajweedText extends StatelessWidget {
     'qalaqah': Color(0xFF2563EB),
     'qalqalah': Color(0xFF2563EB),
     // Silent / Hamzat Wasl / Laam Shamsiyah - muted grey
-    'ham_wasl': Color(0xFF94A3B8),
-    'laam_shamsiyah': Color(0xFF94A3B8),
-    'slnt': Color(0xFF94A3B8),
+    'ham_wasl': FurqanColors.mist,
+    'laam_shamsiyah': FurqanColors.mist,
+    'slnt': FurqanColors.mist,
   };
 
   /// Parses `<rule class=...>...</rule>` into styled [TextSpan] segments.
@@ -99,7 +100,7 @@ class TajweedText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final defaultColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final defaultColor = isDark ? Colors.white : FurqanColors.night;
     final spans = parseSpans(text, defaultColor: defaultColor);
 
     return Text.rich(

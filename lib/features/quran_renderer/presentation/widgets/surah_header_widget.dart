@@ -1,7 +1,8 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
-import 'package:furqan/features/quran_renderer/data/qcf_ornaments.dart';
-import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/features/quran_renderer/rendering/mushaf_page_themes.dart';
+import 'package:furqan/features/quran_renderer/rendering/qcf_ornaments.dart';
+import 'package:furqan/core/quran/quran_data_service.dart';
 
 /// Surah title band, as printed Mushafs set it: the calligraphic name inside
 /// a thin double-ruled frame, with the ayah count and place of revelation in
@@ -25,7 +26,7 @@ class SurahHeaderWidget extends StatelessWidget {
     final theme = MushafPageTheme.of(themeIndex);
     final h = height ?? 56;
     final noteStyle = TextStyle(
-      fontFamily: 'IBM Plex Sans Arabic',
+      fontFamily: FurqanType.arabicFamily,
       fontSize: h * 0.17,
       height: 1.2,
       color: theme.muted,

@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,7 +38,7 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
         title: Text(
           'tafsir_title'.tr(),
           style: TextStyle(
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -52,13 +53,13 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
             end: Alignment.bottomRight,
             colors: isDark
                 ? [
-                    const Color(0xFF0F172A),
-                    const Color(0xFF1E293B),
-                    const Color(0xFF0F172A),
+                    FurqanColors.night,
+                    FurqanColors.nightRaised,
+                    FurqanColors.night,
                   ]
                 : [
                     const Color(0xFFF8FAFC),
-                    const Color(0xFFE2E8F0),
+                    FurqanColors.hairline,
                     const Color(0xFFF1F5F9),
                   ],
           ),
@@ -81,7 +82,9 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
                       ),
                     ).then((_) {
                       // When returning, go back to collections view
-                      context.read<TafsirCubit>().backToCollections();
+                      if (context.mounted) {
+                        context.read<TafsirCubit>().backToCollections();
+                      }
                     });
                   }
                 },
@@ -89,7 +92,7 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
                   if (state is TafsirLoading) {
                     return const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFF059669),
+                        color: FurqanColors.emerald,
                       ),
                     );
                   } else if (state is TafsirError) {
@@ -102,7 +105,7 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
                             size: 64,
                             color: isDark ? Colors.white24 : Colors.black12,
                           ),
-                          const Gap(16),
+                          const Gap(FurqanSpace.lg),
                           Text(
                             state.message,
                             style: TextStyle(
@@ -133,7 +136,7 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
     TafsirState state,
   ) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(FurqanSpace.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -141,7 +144,7 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
           _buildHeroSection(context, isDark, isArabic),
           const Gap(40),
           _buildSourceCard(context, isDark, isArabic),
-          const Gap(32),
+          const Gap(FurqanSpace.xxl),
           _buildCTAButton(context, isDark, isArabic, state),
           const Gap(40),
           _buildFeaturesList(context, isDark, isArabic),
@@ -162,12 +165,12 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
         Expanded(
           flex: 5,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
+            padding: const EdgeInsets.all(FurqanSpace.xxl),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildHeroSection(context, isDark, isArabic, landscape: true),
-                const Gap(24),
+                const Gap(FurqanSpace.xl),
                 _buildCTAButton(context, isDark, isArabic, state),
               ],
             ),
@@ -177,11 +180,11 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
         Expanded(
           flex: 4,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
+            padding: const EdgeInsets.all(FurqanSpace.xxl),
             child: Column(
               children: [
                 _buildSourceCard(context, isDark, isArabic),
-                const Gap(24),
+                const Gap(FurqanSpace.xl),
                 _buildFeaturesList(context, isDark, isArabic),
               ],
             ),
@@ -202,18 +205,18 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
       children: [
         // Decorative icon
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(FurqanSpace.lg),
           decoration: BoxDecoration(
-            color: const Color(0xFF059669).withValues(alpha: 0.1),
+            color: FurqanColors.emerald.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(20),
           ),
           child: const Icon(
             Icons.auto_stories_rounded,
             size: 40,
-            color: Color(0xFF059669),
+            color: FurqanColors.emerald,
           ),
         ),
-        const Gap(24),
+        const Gap(FurqanSpace.xl),
         // Title
         Text(
           'tafsir_landing_title'.tr(),
@@ -221,19 +224,19 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
           style: TextStyle(
             fontSize: landscape ? 28 : 30,
             fontWeight: FontWeight.bold,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-            color: isDark ? Colors.white : const Color(0xFF0F172A),
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
+            color: isDark ? Colors.white : FurqanColors.night,
             height: 1.2,
           ),
         ),
-        const Gap(16),
+        const Gap(FurqanSpace.lg),
         // Subtitle
         Text(
           'tafsir_landing_subtitle'.tr(),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: landscape ? 14 : 16,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
             color: isDark ? Colors.white60 : Colors.black54,
             height: 1.6,
           ),
@@ -250,30 +253,30 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            const Color(0xFF059669).withValues(alpha: 0.1),
-            const Color(0xFF10B981).withValues(alpha: 0.05),
+            FurqanColors.emerald.withValues(alpha: 0.1),
+            FurqanColors.emeraldBright.withValues(alpha: 0.05),
           ],
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFF059669).withValues(alpha: 0.2),
+          color: FurqanColors.emerald.withValues(alpha: 0.2),
         ),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(FurqanSpace.md),
             decoration: BoxDecoration(
-              color: const Color(0xFF059669).withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12),
+              color: FurqanColors.emerald.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(FurqanRadius.md),
             ),
             child: const Icon(
               Icons.library_books_rounded,
               size: 28,
-              color: Color(0xFF059669),
+              color: FurqanColors.emerald,
             ),
           ),
-          const Gap(16),
+          const Gap(FurqanSpace.lg),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -283,16 +286,16 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
+                    color: isDark ? Colors.white : FurqanColors.night,
                   ),
                 ),
-                const Gap(4),
+                const Gap(FurqanSpace.xs),
                 Text(
                   'tafsir_source_desc'.tr(),
                   style: TextStyle(
-                    fontSize: 13,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    fontSize: FurqanType.label,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     color: isDark ? Colors.white54 : Colors.black45,
                   ),
                 ),
@@ -328,11 +331,11 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
               }
             : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF059669),
+          backgroundColor: FurqanColors.emerald,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 18),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(FurqanRadius.lg),
           ),
           elevation: 0,
         ),
@@ -340,13 +343,13 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(Icons.play_circle_outline_rounded, size: 24),
-            const Gap(12),
+            const Gap(FurqanSpace.md),
             Text(
               'tafsir_start_listening'.tr(),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
               ),
             ),
           ],
@@ -382,15 +385,15 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.05)
                       : Colors.black.withValues(alpha: 0.03),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                 ),
                 child: Icon(
                   feature['icon'] as IconData,
                   size: 20,
-                  color: const Color(0xFF10B981),
+                  color: FurqanColors.emeraldBright,
                 ),
               ),
-              const Gap(16),
+              const Gap(FurqanSpace.lg),
               Expanded(
                 child: Text(
                   isArabic
@@ -399,7 +402,7 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     color: isDark ? Colors.white70 : Colors.black87,
                   ),
                 ),
@@ -407,7 +410,7 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
               Icon(
                 Icons.check_circle_rounded,
                 size: 18,
-                color: const Color(0xFF10B981).withValues(alpha: 0.7),
+                color: FurqanColors.emeraldBright.withValues(alpha: 0.7),
               ),
             ],
           ),

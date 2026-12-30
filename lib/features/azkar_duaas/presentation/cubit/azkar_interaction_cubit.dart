@@ -17,10 +17,13 @@ class AzkarInteractionCubit extends Cubit<AzkarInteractionState> {
   }) : super(const AzkarInteractionState());
 
   Future<void> loadData({required String locale}) async {
+    if (isClosed) return;
     emit(state.copyWith(status: AzkarInteractionStatus.loading));
     try {
       final favorites = await interactionRepository.getFavorites();
+      if (isClosed) return;
       final reminders = await interactionRepository.getReminders();
+      if (isClosed) return;
 
       // Load favorite items if any
       List<ZikrItemEntity> favoriteItems = [];
@@ -29,6 +32,7 @@ class AzkarInteractionCubit extends Cubit<AzkarInteractionState> {
           ids: favorites,
           locale: locale,
         );
+        if (isClosed) return;
       }
 
       emit(
@@ -40,6 +44,7 @@ class AzkarInteractionCubit extends Cubit<AzkarInteractionState> {
         ),
       );
     } catch (e) {
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: AzkarInteractionStatus.failure,
@@ -68,11 +73,8 @@ class AzkarInteractionCubit extends Cubit<AzkarInteractionState> {
 
       // Persist
       await interactionRepository.toggleFavorite(item.id);
-
-      // Refresh to be safe (optional)
-      // final favorites = await interactionRepository.getFavorites();
-      // emit(state.copyWith(favorites: favorites));
     } catch (e) {
+      if (isClosed) return;
       // Revert on error? For now just log
       emit(state.copyWith(errorMessage: e.toString()));
     }
@@ -95,6 +97,7 @@ class AzkarInteractionCubit extends Cubit<AzkarInteractionState> {
         title,
         body,
       );
+      if (isClosed) return;
 
       // Schedule notification (ID: 50000 offset to avoid collision)
       final notificationId = 50000 + id;
@@ -107,10 +110,13 @@ class AzkarInteractionCubit extends Cubit<AzkarInteractionState> {
         body: body,
         payload: 'azkar_reminder_$zekrId',
       );
+      if (isClosed) return;
 
       final reminders = await interactionRepository.getReminders();
+      if (isClosed) return;
       emit(state.copyWith(reminders: reminders));
     } catch (e) {
+      if (isClosed) return;
       emit(state.copyWith(errorMessage: e.toString()));
     }
   }
@@ -118,12 +124,16 @@ class AzkarInteractionCubit extends Cubit<AzkarInteractionState> {
   Future<void> cancelReminder(int id) async {
     try {
       await interactionRepository.deleteReminder(id);
+      if (isClosed) return;
 
       await notificationService.cancelAzkarReminder(id + 50000);
+      if (isClosed) return;
 
       final reminders = await interactionRepository.getReminders();
+      if (isClosed) return;
       emit(state.copyWith(reminders: reminders));
     } catch (e) {
+      if (isClosed) return;
       emit(state.copyWith(errorMessage: e.toString()));
     }
   }

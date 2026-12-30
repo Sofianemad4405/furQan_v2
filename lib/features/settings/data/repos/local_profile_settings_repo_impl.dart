@@ -1,5 +1,5 @@
-import 'package:furqan/features/settings/data/models/user_profile.dart';
-import 'package:furqan/features/settings/data/repos/profile_settings_repo.dart';
+import 'package:furqan/features/settings/domain/entities/user_profile.dart';
+import 'package:furqan/features/settings/domain/profile_settings_repo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalProfileSettingsRepositoryImpl implements ProfileSettingsRepository {

@@ -161,6 +161,7 @@ class SurahDownloadService {
     if (_activeDownloads.containsKey(downloadKey)) return null;
     final cancelToken = dio_pkg.CancelToken();
     _activeDownloads[downloadKey] = cancelToken;
+    dio_pkg.Dio? dio;
     try {
       log('📥 Starting download: $audioUrl');
 
@@ -182,7 +183,7 @@ class SurahDownloadService {
       // Determine local language once
       final isArabic = sl<Prefs>().locale == 'ar';
 
-      final dio = dio_pkg.Dio(
+      dio = dio_pkg.Dio(
         dio_pkg.BaseOptions(
           connectTimeout: const Duration(seconds: 20),
           receiveTimeout: const Duration(minutes: 10),
@@ -408,6 +409,7 @@ class SurahDownloadService {
       
       return null;
     } finally {
+      dio?.close(force: true);
       _activeDownloads.remove(downloadKey);
     }
   }

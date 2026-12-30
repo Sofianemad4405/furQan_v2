@@ -1,13 +1,11 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import '../../domain/repositories/tafsir_repository.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/entities/tafsir_book.dart';
 import '../cubit/tafsir_books_cubit.dart';
 import '../cubit/tafsir_books_state.dart';
-import '../../data/data_sources/tafsir_remote_data_source.dart';
-import '../../data/data_sources/tafsir_local_data_source.dart';
-import '../../data/repositories/tafsir_repository_impl.dart';
 import 'tafsir_surah_list_screen.dart';
 
 class TafsirBooksScreen extends StatelessWidget {
@@ -20,27 +18,10 @@ class TafsirBooksScreen extends StatelessWidget {
     // callback never needs to call context.locale itself.
     final userLocale = context.locale.languageCode;
 
-    return FutureBuilder<SharedPreferences>(
-      future: SharedPreferences.getInstance(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        // Assemble dependency tree manually to keep it isolated/clean
-        final localDataSource = TafsirLocalDataSource(snapshot.data!);
-        final remoteDataSource = TafsirRemoteDataSource();
-        final repository = TafsirRepositoryImpl(
-          remoteDataSource,
-          localDataSource,
-        );
-
-        return BlocProvider(
-          create: (_) =>
-              TafsirBooksCubit(repository)..loadBooks(userLocale: userLocale),
-          child: const _TafsirBooksView(),
-        );
-      },
+    return BlocProvider(
+      create: (context) => TafsirBooksCubit(context.read<TafsirRepository>())
+        ..loadBooks(userLocale: userLocale),
+      child: const _TafsirBooksView(),
     );
   }
 }
@@ -73,7 +54,7 @@ class _TafsirBooksViewState extends State<_TafsirBooksView> {
           'tafsir_lib_title'.tr(),
           style: const TextStyle(
             fontWeight: FontWeight.w600,
-            fontFamily: "IBM Plex Sans Arabic",
+            fontFamily: FurqanType.arabicFamily,
           ),
         ),
         backgroundColor: Colors.transparent,
@@ -95,7 +76,7 @@ class _TafsirBooksViewState extends State<_TafsirBooksView> {
                     '${'tafsir_books_loading_error'.tr()} ${state.message}',
                     style: TextStyle(color: Colors.red[300]),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: FurqanSpace.lg),
                   ElevatedButton(
                     onPressed: () => context.read<TafsirBooksCubit>().loadBooks(
                       userLocale: context.locale.languageCode,
@@ -175,7 +156,7 @@ class _TafsirBooksViewState extends State<_TafsirBooksView> {
                           ? Colors.white.withValues(alpha: 0.1)
                           : Colors.black.withValues(alpha: 0.05),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(FurqanRadius.md),
                         borderSide: BorderSide.none,
                       ),
                       contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -193,7 +174,7 @@ class _TafsirBooksViewState extends State<_TafsirBooksView> {
                           ),
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(FurqanSpace.lg),
                           itemCount: filteredBooks.length,
                           itemBuilder: (context, index) {
                             final book = filteredBooks[index];
@@ -275,12 +256,12 @@ class _TafsirBookCard extends StatelessWidget {
       onTap: isDownloading || !book.isDownloaded ? null : onOpen,
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(FurqanSpace.lg),
         decoration: BoxDecoration(
           color: isDark
-              ? const Color(0xFF1E293B).withValues(alpha: 0.6)
+              ? FurqanColors.nightRaised.withValues(alpha: 0.6)
               : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
           boxShadow: isDark
               ? []
@@ -329,7 +310,7 @@ class _TafsirBookCard extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: FurqanSpace.sm),
             Text(
               (book.descriptionKey ?? book.description).tr(),
               style: TextStyle(
@@ -338,16 +319,16 @@ class _TafsirBookCard extends StatelessWidget {
                 color: isDark ? Colors.grey[400] : Colors.grey[600],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: FurqanSpace.sm),
             Text(
               '${'tafsir_book_author_name'.tr()}: ${(book.authorKey ?? book.author).tr()}',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: FurqanType.caption,
                 fontStyle: FontStyle.italic,
                 color: isDark ? Colors.grey[500] : Colors.grey[500],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
 
             if (isDownloading)
               Column(
@@ -366,14 +347,14 @@ class _TafsirBookCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4),
                     minHeight: 8,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: FurqanSpace.xs),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         'tafsir_lib_downloading'.tr(),
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: FurqanType.caption,
                           color: isDark ? Colors.grey[400] : Colors.grey[600],
                         ),
                       ),
@@ -381,7 +362,7 @@ class _TafsirBookCard extends StatelessWidget {
                         Text(
                           '${(downloadProgress!.clamp(0.0, 1.0) * 100).toStringAsFixed(1)}%',
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: FurqanType.caption,
                             color: Colors.amber,
                           ),
                         ),
@@ -400,7 +381,7 @@ class _TafsirBookCard extends StatelessWidget {
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
-                      fontFamily: "IBM Plex Sans Arabic",
+                      fontFamily: FurqanType.arabicFamily,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -408,7 +389,7 @@ class _TafsirBookCard extends StatelessWidget {
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(FurqanRadius.md),
                     ),
                   ),
                 ),
@@ -423,7 +404,7 @@ class _TafsirBookCard extends StatelessWidget {
                     'tafsir_book_download'.tr(),
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontFamily: "IBM Plex Sans Arabic",
+                      fontFamily: FurqanType.arabicFamily,
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
@@ -436,7 +417,7 @@ class _TafsirBookCard extends StatelessWidget {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(FurqanRadius.md),
                     ),
                   ),
                 ),
