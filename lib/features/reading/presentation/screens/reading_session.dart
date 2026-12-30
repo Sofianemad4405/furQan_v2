@@ -12,6 +12,7 @@ import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
+import 'package:furqan/features/reading/domain/reading_status.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_state.dart';
@@ -90,16 +91,29 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       initialPage: (widget.initialAyahNumber ?? 1) - 1,
     );
 
-    // Always load the target surah for direct-entry flows (for example resume journey).
-    // Without this, the screen can stay in loading when no surah was preloaded upstream.
-    final formattedIndex = _currentSurahIndex.toString().padLeft(3, '0');
-    context.read<ReadingCubit>().loadSurah(formattedIndex);
+    _loadCurrentSurah();
 
     _loadSurahs();
     _setupAutoPlayListener();
     GlobalAudioManager().registerPlayer(_player, 'reading_session');
     // Initialise with the starting ayah so dispose() always has a value
     _lastKnownVerseIndex = (widget.initialAyahNumber ?? 1) - 1;
+  }
+
+  void _loadCurrentSurah() {
+    context.read<ReadingCubit>().loadSurah(
+      _currentSurahIndex.toString().padLeft(3, '0'),
+      initialAyahNumber: _surahWasChanged ? null : widget.initialAyahNumber,
+    );
+  }
+
+  Future<void> _onPageChanged(int index) async {
+    final reader = context.read<ReadingCubit>();
+    final previous = reader.state.currentVerseIndex;
+    if (index == previous) return;
+    _reportActivity(previous);
+    reader.goToVerse(index);
+    await _player.stop();
   }
 
   Future<void> _openSurahSelectionSheet() async {
@@ -111,22 +125,20 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       currentSurahIndex: _currentSurahIndex,
     );
 
-    if (selectedSurahIndex != null &&
+    if (mounted &&
+        selectedSurahIndex != null &&
         selectedSurahIndex != _currentSurahIndex) {
       // User selected a different surah
       setState(() {
         _currentSurahIndex = selectedSurahIndex;
+        _lastKnownVerseIndex = 0;
         _surahWasChanged = true; // Mark that surah was changed
       });
 
       // Reset all counters and timer
       _resetSession();
 
-      // Load the new surah
-      if (mounted) {
-        final formattedIndex = selectedSurahIndex.toString().padLeft(3, '0');
-        context.read<ReadingCubit>().loadSurah(formattedIndex);
-      }
+      _loadCurrentSurah();
     }
   }
 
@@ -199,10 +211,25 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   previous.currentVerseIndex != current.currentVerseIndex ||
                   previous.status != current.status,
               builder: (context, state) {
-                // Since data is local, show immediately if surah exists
+                if (state.status == ReadingStatus.error) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text((state.errorMessage ?? 'errors_general').tr()),
+                        TextButton(
+                          onPressed: _loadCurrentSurah,
+                          child: Text('retry'.tr()),
+                        ),
+                      ],
+                    ),
+                  );
+                }
                 if (state.surah == null) {
                   return const Center(
-                    child: CircularProgressIndicator(color: FurqanColors.emerald),
+                    child: CircularProgressIndicator(
+                      color: FurqanColors.emerald,
+                    ),
                   );
                 }
 
@@ -217,25 +244,10 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
                 // Sync PageController with cubit state
                 WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (_pageController.hasClients) {
-                    // If we have an initialAyahNumber and haven't scrolled yet, use it
-                    if (widget.initialAyahNumber != null &&
-                        _pageController.page == 0 &&
-                        currentVerseIndex == 0) {
-                      // The verses array is now DB-aligned:
-                      // Ayah 1 is at index 0, ayah 2 at index 1, etc.
-                      // initialAyahNumber is passed as 1-indexed ayah number,
-                      // so we convert to 0-indexed: index = ayahNumber - 1
-                      final targetIndex = (widget.initialAyahNumber! - 1).clamp(
-                        0,
-                        surah.verses.length - 1,
-                      );
-                      _pageController.jumpToPage(targetIndex);
-                      context.read<ReadingCubit>().goToVerse(targetIndex);
-                    } else if (_pageController.page?.round() !=
-                        currentVerseIndex) {
-                      _pageController.jumpToPage(currentVerseIndex);
-                    }
+                  if (mounted &&
+                      _pageController.hasClients &&
+                      _pageController.page?.round() != currentVerseIndex) {
+                    _pageController.jumpToPage(currentVerseIndex);
                   }
                 });
 
@@ -332,21 +344,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                     child: PageView.builder(
                                       controller: _pageController,
                                       itemCount: surah.verses.length,
-                                      onPageChanged: (index) async {
-                                        final prevIndex = context
-                                            .read<ReadingCubit>()
-                                            .state
-                                            .currentVerseIndex;
-                                        if (index != prevIndex) {
-                                          _reportActivity(prevIndex);
-                                        }
-                                        await _player.stop();
-                                        if (context.mounted) {
-                                          context
-                                              .read<ReadingCubit>()
-                                              .goToVerse(index);
-                                        }
-                                      },
+                                      onPageChanged: _onPageChanged,
                                       itemBuilder: (context, index) {
                                         return SingleChildScrollView(
                                           child: Padding(
@@ -394,7 +392,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                             responsive,
                                             isLandscape,
                                           ),
-                                          const SizedBox(height: FurqanSpace.lg),
+                                          const SizedBox(
+                                            height: FurqanSpace.lg,
+                                          ),
                                           _statChip(
                                             Icons.menu_book_rounded,
                                             _localizeNumber(
@@ -407,7 +407,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                             isLandscape: isLandscape,
                                             useExpanded: false,
                                           ),
-                                          const SizedBox(height: FurqanSpace.lg),
+                                          const SizedBox(
+                                            height: FurqanSpace.lg,
+                                          ),
                                           Builder(
                                             builder: (context) {
                                               final progress =
@@ -536,21 +538,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                     child: PageView.builder(
                                       controller: _pageController,
                                       itemCount: surah.verses.length,
-                                      onPageChanged: (index) async {
-                                        final prevIndex = context
-                                            .read<ReadingCubit>()
-                                            .state
-                                            .currentVerseIndex;
-                                        if (index != prevIndex) {
-                                          _reportActivity(prevIndex);
-                                        }
-                                        await _player.stop();
-                                        if (context.mounted) {
-                                          context
-                                              .read<ReadingCubit>()
-                                              .goToVerse(index);
-                                        }
-                                      },
+                                      onPageChanged: _onPageChanged,
                                       itemBuilder: (context, index) {
                                         return SingleChildScrollView(
                                           child: Padding(
@@ -668,5 +656,4 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       ),
     );
   }
-
 }

@@ -11,6 +11,7 @@ import '../../domain/entities/verse_audio.dart';
 import 'reading_state.dart';
 
 class ReadingCubit extends Cubit<ReadingState> {
+  int _loadRevision = 0;
   final GetSurahUseCase getSurahUseCase;
   final GetVerseAudioUseCase getVerseAudioUseCase;
   final ToggleVerseLikeUseCase toggleVerseLikeUseCase;
@@ -22,48 +23,32 @@ class ReadingCubit extends Cubit<ReadingState> {
   }) : super(const ReadingState(status: ReadingStatus.initial));
 
   /// تحميل السورة
-  Future<void> loadSurah(String surahIndex) async {
+  Future<void> loadSurah(String surahIndex, {int? initialAyahNumber}) async {
     if (isClosed) return;
-    dev.log('🔵 loadSurah called for surah: $surahIndex');
-    dev.log(
-      '🔵 Current state BEFORE: index=${state.currentVerseIndex}, surah=${state.surah?.index}',
-    );
-
-    // 🔴 Clear old surah when loading new one to prevent showing stale data
+    final revision = ++_loadRevision;
     emit(
       state.copyWith(
         status: ReadingStatus.loading,
         currentVerseIndex: 0,
-        errorMessage: null,
-        clearSurah: true, // Clear old surah!
+        clearSurah: true,
       ),
-    );
-
-    dev.log(
-      '🔵 State AFTER reset: index=${state.currentVerseIndex}, surah=${state.surah}',
     );
 
     try {
       final surah = await getSurahUseCase(surahIndex);
-      if (isClosed) return;
-      dev.log(
-        '🔵 Surah loaded: ${surah.index}, verses: ${surah.verses.length}',
-      );
-
+      if (isClosed || revision != _loadRevision) return;
       emit(
-        ReadingState(
+        state.copyWith(
           status: ReadingStatus.loaded,
           surah: surah,
-          currentVerseIndex: 0,
-          errorMessage: null,
+          currentVerseIndex: ((initialAyahNumber ?? 1) - 1).clamp(
+            0,
+            surah.verses.length - 1,
+          ),
         ),
       );
-
-      dev.log(
-        '🔵 State AFTER emit: index=${state.currentVerseIndex}, surah=${state.surah?.index}',
-      );
     } catch (e) {
-      if (isClosed) return;
+      if (isClosed || revision != _loadRevision) return;
       dev.log('🔴 Error loading surah: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||

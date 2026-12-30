@@ -6,6 +6,7 @@ import 'package:furqan/features/reading/presentation/cubit/tajweed_state.dart';
 
 /// Cubit for managing Tajweed reading mode state
 class TajweedCubit extends Cubit<TajweedState> {
+  int _loadRevision = 0;
   final Future<TajweedSurah?> Function(int) load;
 
   TajweedCubit({required this.load}) : super(const TajweedState());
@@ -16,6 +17,8 @@ class TajweedCubit extends Cubit<TajweedState> {
     required int surahNumber,
     int? initialAyahNumber,
   }) async {
+    if (isClosed) return;
+    final revision = ++_loadRevision;
     dev.log('📖 TajweedCubit: Loading surah $surahNumber...');
 
     emit(
@@ -29,6 +32,7 @@ class TajweedCubit extends Cubit<TajweedState> {
 
     try {
       final surah = await load(surahNumber);
+      if (isClosed || revision != _loadRevision) return;
 
       if (surah == null) {
         throw Exception('Surah $surahNumber not found');
@@ -48,6 +52,7 @@ class TajweedCubit extends Cubit<TajweedState> {
         ),
       );
     } catch (e, stack) {
+      if (isClosed || revision != _loadRevision) return;
       dev.log('🔴 TajweedCubit Error: $e\n$stack');
       emit(
         state.copyWith(

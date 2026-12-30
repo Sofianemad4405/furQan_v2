@@ -5,6 +5,7 @@ import 'package:furqan/features/reading/domain/repo/matching_repo.dart';
 import 'package:furqan/features/reading/presentation/cubit/matching_ayah_state.dart';
 
 class MatchingAyahCubit extends Cubit<MatchingAyahState> {
+  int _loadRevision = 0;
   final MatchingRepository matchingRepo;
   final ReadingRepository reading;
 
@@ -12,9 +13,12 @@ class MatchingAyahCubit extends Cubit<MatchingAyahState> {
     : super(MatchingAyahInitial());
 
   Future<void> loadSimilarAyahs(int surahNo, int ayahNo) async {
+    if (isClosed) return;
+    final revision = ++_loadRevision;
     emit(MatchingAyahLoading());
     try {
       final matches = await matchingRepo.getSimilarAyahs(surahNo, ayahNo);
+      if (isClosed || revision != _loadRevision) return;
 
       if (matches.isEmpty) {
         emit(MatchingAyahEmpty());
@@ -31,6 +35,7 @@ class MatchingAyahCubit extends Cubit<MatchingAyahState> {
 
         // Fetch ayah directly from Quran database
         final ayahData = await reading.getAyah(matchSurahNo, matchAyahNo);
+        if (isClosed || revision != _loadRevision) return;
 
         if (ayahData != null) {
           displayModels.add(
@@ -47,6 +52,7 @@ class MatchingAyahCubit extends Cubit<MatchingAyahState> {
 
       emit(MatchingAyahLoaded(displayModels));
     } catch (e) {
+      if (isClosed || revision != _loadRevision) return;
       emit(MatchingAyahError(e.toString()));
     }
   }
