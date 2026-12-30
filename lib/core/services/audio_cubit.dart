@@ -19,16 +19,13 @@ import 'package:furqan/core/user_progress/domain/user_progress_repo.dart';
 
 part 'audio_loading.dart';
 
-/// Audio command types for the command queue
-enum _AudioCommandType { init, loadSurah, loadTafsir, loadAdhkar }
-
-/// Command object for the audio queue
 class _AudioCommand {
-  final _AudioCommandType type;
-  final Map<String, dynamic> params;
-  final Completer<bool> completer;
+  final AudioState? track;
+  final bool autoPlay;
+  final bool isLocalFile;
+  final completer = Completer<bool>();
 
-  _AudioCommand(this.type, this.params) : completer = Completer<bool>();
+  _AudioCommand(this.track, {this.autoPlay = false, this.isLocalFile = false});
 }
 
 /// Global audio cubit that manages audio playback with system notification controls
@@ -56,8 +53,8 @@ class AudioCubit extends Cubit<AudioState> {
 
   /// Flag to track if the command processor is running
   bool _isProcessing = false;
-  // Target surah to load (updated on each skip request, only the final target is loaded)
-  int? _targetSurahNumber;
+  // A surah number alone cannot distinguish reciters or playback types.
+  _AudioCommand? _target;
 
   AudioPlayer? get player => _handler?.player;
   QuranAudioHandler? get handler => _handler;
@@ -72,6 +69,13 @@ class AudioCubit extends Cubit<AudioState> {
 
   AudioCubit() : super(const AudioState());
 
+  @visibleForTesting
+  AudioCubit.withHandler(QuranAudioHandler handler)
+    : super(const AudioState()) {
+    _handler = handler;
+    _isInitialized = true;
+  }
+
   // ============================================================================
   // COMMAND QUEUE SYSTEM - Prevents ANR by serializing operations off UI thread
   // ============================================================================
@@ -83,6 +87,7 @@ class AudioCubit extends Cubit<AudioState> {
   /// Enqueue a command and start processing if not already running
   /// Returns immediately - NEVER blocks the UI thread
   void _enqueueCommand(_AudioCommand command) {
+    if (command.track != null) _target = command;
     _commandQueue.add(command);
     _processQueue();
   }
@@ -106,7 +111,7 @@ class AudioCubit extends Cubit<AudioState> {
           if (!command.completer.isCompleted) {
             command.completer.complete(false);
           }
-          debugPrint('❌ Command ${command.type} failed: $e');
+          debugPrint('❌ Command ${command.track?.audioType} failed: $e');
         }
       }
       _isProcessing = false;
@@ -115,16 +120,10 @@ class AudioCubit extends Cubit<AudioState> {
 
   /// Execute a single command - this is where the actual work happens
   Future<bool> _executeCommand(_AudioCommand command) async {
-    switch (command.type) {
-      case _AudioCommandType.init:
-        return await _doInit();
-      case _AudioCommandType.loadSurah:
-        return await _doLoadSurah(command.params);
-      case _AudioCommandType.loadTafsir:
-        return await _doLoadTafsir(command.params);
-      case _AudioCommandType.loadAdhkar:
-        return await _doLoadAdhkar(command.params);
-    }
+    if (isClosed) return false;
+    if (command.track == null) return _doInit();
+    if (command != _target) return false;
+    return _doLoad(command);
   }
 
   // ============================================================================
@@ -138,7 +137,7 @@ class AudioCubit extends Cubit<AudioState> {
     if (_isInitializing) return; // Don't wait, just return
 
     // Fire-and-forget initialization via command queue
-    final command = _AudioCommand(_AudioCommandType.init, {});
+    final command = _AudioCommand(null);
     _enqueueCommand(command);
 
     // Don't await - let it complete in background
@@ -167,15 +166,16 @@ class AudioCubit extends Cubit<AudioState> {
         ),
       );
 
+      if (isClosed) {
+        await _handler?.dispose();
+        return false;
+      }
       if (_handler != null) {
         _setupListeners();
         _isInitialized = true;
 
         // Register with GlobalAudioManager - non-blocking callback
-        GlobalAudioManager().registerStopCallback('audio_cubit', () async {
-          // Don't await - fire and forget
-          stop();
-        });
+        GlobalAudioManager().registerStopCallback('audio_cubit', stop);
 
         debugPrint('✅ AudioCubit initialized successfully');
         return true;
@@ -294,50 +294,33 @@ class AudioCubit extends Cubit<AudioState> {
     bool autoPlay = false,
     bool isLocalFile = false,
   }) async {
-    // Update target surah immediately (for rapid skip handling)
-    _targetSurahNumber = surahNumber;
-
-    // Emit loading state IMMEDIATELY - don't wait for queue
-    emit(
-      state.copyWith(
-        isLoading: true,
-        audioType: AudioType.quran,
-        currentSurahNumber: surahNumber,
-        currentSurahName: surahName,
-        currentSurahNameArabic: surahNameArabic,
-        reciterName: reciterName,
-        audioUrl: audioUrl,
-        hasAudio: true,
-        moshafServer: moshafServer,
-        reciterId: reciterId,
-        moshafId: moshafId,
-        tafsirTitle: null,
-        adhkarTitle: null,
-        adhkarCategory: null,
-        lastPlayedSurahNumber: surahNumber,
-        lastPlayedSurahName: surahName,
-        lastPlayedSurahNameArabic: surahNameArabic,
-        lastReciterName: reciterName,
-        lastReciterId: reciterId,
-        lastMoshafServer: moshafServer,
-        lastMoshafId: moshafId,
-        lastAudioUrl: audioUrl,
-      ),
+    final track = AudioState(
+      isLoading: true,
+      audioType: AudioType.quran,
+      currentSurahNumber: surahNumber,
+      currentSurahName: surahName,
+      currentSurahNameArabic: surahNameArabic,
+      reciterName: reciterName,
+      audioUrl: audioUrl,
+      hasAudio: true,
+      moshafServer: moshafServer,
+      reciterId: reciterId,
+      moshafId: moshafId,
+      lastPlayedSurahNumber: surahNumber,
+      lastPlayedSurahName: surahName,
+      lastPlayedSurahNameArabic: surahNameArabic,
+      lastReciterName: reciterName,
+      lastReciterId: reciterId,
+      lastMoshafServer: moshafServer,
+      lastMoshafId: moshafId,
+      lastAudioUrl: audioUrl,
     );
-
-    // Enqueue command - returns Future but we DON'T await on UI thread
-    final command = _AudioCommand(_AudioCommandType.loadSurah, {
-      'audioUrl': audioUrl,
-      'surahNumber': surahNumber,
-      'surahName': surahName,
-      'surahNameArabic': surahNameArabic,
-      'reciterName': reciterName,
-      'moshafServer': moshafServer,
-      'reciterId': reciterId,
-      'moshafId': moshafId,
-      'autoPlay': autoPlay,
-      'isLocalFile': isLocalFile,
-    });
+    emit(track);
+    final command = _AudioCommand(
+      track,
+      autoPlay: autoPlay,
+      isLocalFile: isLocalFile,
+    );
     _enqueueCommand(command);
 
     // Return the future - callers CAN await if they want, but don't have to
@@ -353,35 +336,19 @@ class AudioCubit extends Cubit<AudioState> {
     required String surahNameArabic,
     bool autoPlay = true,
   }) async {
-    // Emit loading state IMMEDIATELY
-    emit(
-      state.copyWith(
-        isLoading: true,
-        audioType: AudioType.tafsir,
-        currentSurahNumber: surahNumber,
-        currentSurahName: surahName,
-        currentSurahNameArabic: surahNameArabic,
-        reciterName: title,
-        tafsirTitle: title,
-        audioUrl: audioUrl,
-        hasAudio: true,
-        moshafServer: null,
-        reciterId: null,
-        moshafId: null,
-        adhkarTitle: null,
-        adhkarCategory: null,
-      ),
+    final track = state.stopped.copyWith(
+      isLoading: true,
+      audioType: AudioType.tafsir,
+      currentSurahNumber: surahNumber,
+      currentSurahName: surahName,
+      currentSurahNameArabic: surahNameArabic,
+      reciterName: title,
+      tafsirTitle: title,
+      audioUrl: audioUrl,
+      hasAudio: true,
     );
-
-    // Enqueue command
-    final command = _AudioCommand(_AudioCommandType.loadTafsir, {
-      'audioUrl': audioUrl,
-      'title': title,
-      'surahNumber': surahNumber,
-      'surahName': surahName,
-      'surahNameArabic': surahNameArabic,
-      'autoPlay': autoPlay,
-    });
+    emit(track);
+    final command = _AudioCommand(track, autoPlay: autoPlay);
     _enqueueCommand(command);
 
     return command.completer.future;
@@ -394,33 +361,20 @@ class AudioCubit extends Cubit<AudioState> {
     required String category,
     bool autoPlay = true,
   }) async {
-    // Emit loading state IMMEDIATELY
-    emit(
-      state.copyWith(
-        isLoading: true,
-        audioType: AudioType.adhkar,
-        currentSurahNumber: 0,
-        currentSurahName: '',
-        currentSurahNameArabic: '',
-        reciterName: '',
-        tafsirTitle: null,
-        adhkarTitle: title,
-        adhkarCategory: category,
-        audioUrl: audioUrl,
-        hasAudio: true,
-        moshafServer: null,
-        reciterId: null,
-        moshafId: null,
-      ),
+    final track = state.stopped.copyWith(
+      isLoading: true,
+      audioType: AudioType.adhkar,
+      currentSurahNumber: 0,
+      currentSurahName: '',
+      currentSurahNameArabic: '',
+      reciterName: '',
+      adhkarTitle: title,
+      adhkarCategory: category,
+      audioUrl: audioUrl,
+      hasAudio: true,
     );
-
-    // Enqueue command
-    final command = _AudioCommand(_AudioCommandType.loadAdhkar, {
-      'audioUrl': audioUrl,
-      'title': title,
-      'category': category,
-      'autoPlay': autoPlay,
-    });
+    emit(track);
+    final command = _AudioCommand(track, autoPlay: autoPlay);
     _enqueueCommand(command);
 
     return command.completer.future;
@@ -504,6 +458,7 @@ class AudioCubit extends Cubit<AudioState> {
   Future<void> stop() async {
     debugPrint('🛑 AudioCubit.stop() called');
 
+    _target = null;
     // Stop tracking immediately
     try {
       _stopTracking();
@@ -532,60 +487,13 @@ class AudioCubit extends Cubit<AudioState> {
       debugPrint('⚠️ Handler is null!');
     }
 
-    // THEN: Emit state to update UI
-    try {
-      emit(
-        state.copyWith(
-          isPlaying: false,
-          position: Duration.zero,
-          hasAudio: false,
-          currentSurahNumber: 0,
-          currentSurahName: '',
-          currentSurahNameArabic: '',
-          reciterName: '',
-          audioUrl: null,
-          audioType: AudioType.quran,
-          tafsirTitle: null,
-          adhkarTitle: null,
-          adhkarCategory: null,
-        ),
-      );
-      debugPrint('✅ State emitted - hasAudio: false');
-    } catch (e) {
-      debugPrint('⚠️ Error emitting stop state: $e');
-    }
+    if (!isClosed && _target == null) emit(state.stopped);
   }
 
-  /// Dismiss the miniplayer entirely.
-  ///
-  /// Unlike [stop] (which pauses and keeps the last-played info so the
-  /// miniplayer stays visible for resuming), this method clears ALL
-  /// playback state so the miniplayer fully disappears.
+  /// Stop playback and discard the mini player resume entry.
   Future<void> dismiss() async {
-    debugPrint('❌ AudioCubit.dismiss() called');
-
-    // Reuse stop() to halt the audio + media notification
     await stop();
-
-    // Now wipe the last-played fields so shouldShow → false
-    try {
-      emit(
-        const AudioState(
-          isPlaying: false,
-          isLoading: false,
-          position: Duration.zero,
-          hasAudio: false,
-          currentSurahNumber: 0,
-          currentSurahName: '',
-          currentSurahNameArabic: '',
-          reciterName: '',
-          // All last* fields default to null → miniplayer hides
-        ),
-      );
-      debugPrint('✅ Dismiss: state cleared, miniplayer will hide');
-    } catch (e) {
-      debugPrint('⚠️ Error emitting dismiss state: $e');
-    }
+    if (!isClosed && _target == null) emit(const AudioState());
   }
 
   /// Seek to position - DIRECT CALL for immediate response
@@ -619,26 +527,7 @@ class AudioCubit extends Cubit<AudioState> {
   }
 
   /// Reset audio state completely - call this before loading new audio to prevent state leakage
-  Future<void> resetState() async {
-    // Stop current playback
-    await stop();
-
-    // Reset position immediately
-    emit(
-      const AudioState(
-        isPlaying: false,
-        isLoading: false,
-        position: Duration.zero,
-        duration: null,
-        currentSurahNumber: 0,
-        currentSurahName: '',
-        currentSurahNameArabic: '',
-        reciterName: '',
-        audioUrl: null,
-        hasAudio: false,
-      ),
-    );
-  }
+  Future<void> resetState() => dismiss();
 
   /// Seek forward by seconds
   /// Returns early if audio is not loaded (duration null or zero)
@@ -671,6 +560,12 @@ class AudioCubit extends Cubit<AudioState> {
 
   @override
   Future<void> close() {
+    _target = null;
+    if (_isInitialized) {
+      GlobalAudioManager().unregisterStopCallback('audio_cubit');
+      _handler?.onSkipToNext = null;
+      _handler?.onSkipToPrevious = null;
+    }
     _playerStateSubscription?.cancel();
     _positionSubscription?.cancel();
     _durationSubscription?.cancel();

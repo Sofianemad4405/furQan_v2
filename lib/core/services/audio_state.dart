@@ -65,6 +65,18 @@ class AudioState extends Equatable {
     this.lastAudioUrl,
   });
 
+  /// Keep only the recording the mini player can resume.
+  AudioState get stopped => AudioState(
+    lastPlayedSurahNumber: lastPlayedSurahNumber,
+    lastPlayedSurahName: lastPlayedSurahName,
+    lastPlayedSurahNameArabic: lastPlayedSurahNameArabic,
+    lastReciterName: lastReciterName,
+    lastReciterId: lastReciterId,
+    lastMoshafServer: lastMoshafServer,
+    lastMoshafId: lastMoshafId,
+    lastAudioUrl: lastAudioUrl,
+  );
+
   AudioState copyWith({
     bool? isPlaying,
     bool? isLoading,
